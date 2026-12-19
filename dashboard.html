@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Staf — Warga KOSISWA UMT</title>
   <meta name="theme-color" content="#581c87" />
-  <title>Portal Warga KOSISWA & MyAkaun Pro</title>
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
@@ -17,7 +17,7 @@
         <div class="bg-white rounded-lg p-1 shadow shrink-0">
           <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
             <defs>
-              <g id="kosiswa-box-nav">
+              <g id="kosiswa-box-dash">
                 <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
                 <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
                 <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
@@ -25,9 +25,9 @@
                 <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
               </g>
             </defs>
-            <use href="#kosiswa-box-nav" transform="translate(160, 12) scale(1.04)" />
-            <use href="#kosiswa-box-nav" transform="translate(94, 125) scale(0.68)" />
-            <use href="#kosiswa-box-nav" transform="translate(226, 125) scale(0.68)" />
+            <use href="#kosiswa-box-dash" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-dash" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-dash" transform="translate(226, 125) scale(0.68)" />
             <text x="160" y="305"
                   text-anchor="middle"
                   font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
@@ -45,228 +45,149 @@
           </svg>
         </div>
         <div>
-          <h1 class="font-bold text-base leading-tight">Warga KOSISWA</h1>
+          <h1 class="font-bold text-base leading-tight">Portal Warga KOSISWA</h1>
           <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="openCredentialsModal()" class="bg-purple-800 hover:bg-purple-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-          Tukar ID / Kata Laluan
-        </button>
-        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-          Log Keluar
-        </button>
+        <a href="users.html" data-perm="sys_users" data-min="VIEW" class="hidden bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Pengguna &amp; Akses</a>
+        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
       </div>
     </div>
-
-    <!-- QUICK NAV (DENY-BY-DEFAULT) -->
-    <nav class="bg-purple-900 border-t border-purple-800">
-      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
-        <a href="dashboard.html" class="whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">Portal Utama</a>
-        <a href="myakaun.html" data-perm="akaun_reports" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">MyAkaun Pro</a>
-        <a href="journal.html" data-perm="akaun_journal" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
-        <a href="arap.html" data-perm="akaun_arap" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
-        <a href="claims-budget.html" data-perm="akaun_claims" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Tuntutan &amp; Bajet</a>
-        <a href="akaun-admin.html" data-perm="akaun_admin" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
-      </div>
-    </nav>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
-
-    <!-- TOAST -->
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Toast -->
     <div id="toast" class="hidden"></div>
 
-    <!-- FIRST-LOGIN PASSWORD CHANGE BANNER -->
-    <div id="mustChangePwBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+    <!-- First-login password warning banner -->
+    <div id="mustChangePwBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="font-bold text-sm">Tindakan Diperlukan: Tukar ID / Kata Laluan Lalai</h2>
-        <p class="text-xs mt-0.5">Anda masih menggunakan kata laluan sementara. Sila kemas kini demi keselamatan akaun.</p>
+        <p class="font-bold text-sm">Tukar Kata Laluan Awal (Keselamatan)</p>
+        <p class="text-xs">Anda sedang menggunakan kata laluan sementara. Sila kemas kini ID atau kata laluan anda sekarang.</p>
       </div>
-      <button onclick="openCredentialsModal()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-        Tukar Sekarang
-      </button>
+      <a href="users.html" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">Tukar Sekarang</a>
     </div>
 
-    <!-- EMPTY CANVAS FALLBACK (SHOWN IF USER HAS 0 PERMISSIONS) -->
-    <div id="noAccessNotice" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm">
-      <div class="w-12 h-12 mx-auto rounded-full bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-xl mb-3">!</div>
-      <h2 class="text-lg font-bold text-slate-800">Akaun Anda Aktif</h2>
-      <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
-        Tiada modul dibuka untuk akaun anda buat masa ini. Sila hubungi Pentadbir Sistem untuk mendapatkan akses.
-      </p>
+    <!-- WELCOME BANNER -->
+    <section class="bg-gradient-to-r from-purple-950 via-purple-900 to-purple-800 text-white rounded-2xl p-6 shadow-sm">
+      <h2 class="text-xl font-bold">Selamat Datang, <span id="welcomeName">Warga KOSISWA</span></h2>
+      <p class="text-xs text-purple-200 mt-1">Pilih modul yang tersedia mengikut kebenaran akaun anda di bawah.</p>
+    </section>
+
+    <!-- EMPTY STATE (Shown only if user has zero permissions) -->
+    <div id="noAccessNotice" class="hidden bg-white border border-slate-200 rounded-xl p-8 text-center">
+      <p class="font-bold text-slate-700 text-sm">Tiada Modul Diberikan</p>
+      <p class="text-xs text-slate-500 mt-1">Akaun anda belum mempunyai kebenaran akses ke mana-mana modul. Sila hubungi Pentadbir Sistem.</p>
     </div>
 
-    <!-- SECTION: WARGA KOSISWA (DYNAMIC MODULES) -->
-    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <!-- WARGA KOSISWA MODULES -->
+    <section class="space-y-3">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Warga KOSISWA</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
-      <!-- KEHADIRAN (DIRI SENDIRI) -->
-      <div data-perm="dash_kehadiran_self" data-min="VIEW" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-        <div>
-          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">Kehadiran</span>
-          <h3 class="font-bold text-base text-slate-800 mt-2">Rekod Kehadiran Saya</h3>
-          <p class="text-xs text-slate-500 mt-1">Lihat sejarah kehadiran atau catat masa masuk/keluar harian anda.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button data-perm="dash_kehadiran_self" data-min="EDIT" onclick="showToast('Fungsi Clock In/Out akan disambungkan ke API kehadiran.')" class="hidden bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-            Clock In / Out
-          </button>
-          <button onclick="showToast('Memuatkan sejarah kehadiran peribadi...')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg transition">
-            Sejarah Saya
-          </button>
-        </div>
+        <a href="kehadiran.html" data-perm="dash_kehadiran_self" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-purple-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-purple-900 bg-purple-100 inline-block px-2 py-0.5 rounded mb-2">Kehadiran</div>
+          <h4 class="font-bold text-slate-900">Kehadiran Sendiri</h4>
+          <p class="text-xs text-slate-500 mt-1">Rekod Clock In / Clock Out dan sejarah kehadiran peribadi.</p>
+        </a>
+
+        <a href="kehadiran-team.html" data-perm="dash_kehadiran_team" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-purple-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-purple-900 bg-purple-100 inline-block px-2 py-0.5 rounded mb-2">Penyelia</div>
+          <h4 class="font-bold text-slate-900">Kehadiran Staf / Cawangan</h4>
+          <p class="text-xs text-slate-500 mt-1">Pantau kehadiran staf di bawah skop cawangan anda.</p>
+        </a>
+
+        <a href="cuti.html" data-perm="dash_leave" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-purple-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-purple-900 bg-purple-100 inline-block px-2 py-0.5 rounded mb-2">Cuti</div>
+          <h4 class="font-bold text-slate-900">Pengurusan Cuti</h4>
+          <p class="text-xs text-slate-500 mt-1">Permohonan, semakan baki dan kelulusan cuti staf.</p>
+        </a>
+
+        <a href="pengumuman.html" data-perm="dash_notices" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-purple-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-purple-900 bg-purple-100 inline-block px-2 py-0.5 rounded mb-2">Info</div>
+          <h4 class="font-bold text-slate-900">Pengumuman &amp; Memo</h4>
+          <p class="text-xs text-slate-500 mt-1">Hebahan rasmi, pekeliling dan memo dalaman KOSISWA.</p>
+        </a>
+
+        <a href="direktori.html" data-perm="dash_directory" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-purple-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-purple-900 bg-purple-100 inline-block px-2 py-0.5 rounded mb-2">Direktori</div>
+          <h4 class="font-bold text-slate-900">Direktori Staf &amp; Cawangan</h4>
+          <p class="text-xs text-slate-500 mt-1">Senarai cawangan aktif dan maklumat warga KOSISWA.</p>
+        </a>
       </div>
+    </section>
 
-      <!-- KEHADIRAN PASUKAN / CAWANGAN -->
-      <div data-perm="dash_kehadiran_team" data-min="VIEW" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-        <div>
-          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">Penyeliaan</span>
-          <h3 class="font-bold text-base text-slate-800 mt-2">Kehadiran Cawangan</h3>
-          <p class="text-xs text-slate-500 mt-1">Pantau kehadiran staf mengikut cawangan dalam skop akses anda.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="showToast('Memuatkan rekod kehadiran cawangan...')" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-            Papar Rekod
-          </button>
-          <button data-perm="dash_kehadiran_team" data-min="MANAGE" onclick="showToast('Eksport kehadiran cawangan...')" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg transition">
-            Eksport / Urus
-          </button>
-        </div>
+    <!-- MYAKAUN PRO MODULES -->
+    <section class="space-y-3">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">MyAkaun Pro (Kewangan &amp; Perakaunan)</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        <a href="myakaun.html" data-perm="akaun_reports" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-sky-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-sky-900 bg-sky-100 inline-block px-2 py-0.5 rounded mb-2">MyAkaun Pro</div>
+          <h4 class="font-bold text-slate-900">Ringkasan &amp; Penyata</h4>
+          <p class="text-xs text-slate-500 mt-1">Untung Rugi (P&amp;L), Kunci Kira-kira dan Imbangan Duga.</p>
+        </a>
+
+        <a href="journal.html" data-perm="akaun_journal" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-sky-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-sky-900 bg-sky-100 inline-block px-2 py-0.5 rounded mb-2">Lejar Am</div>
+          <h4 class="font-bold text-slate-900">Jurnal &amp; Lejar</h4>
+          <p class="text-xs text-slate-500 mt-1">Rekod catatan bergu (Debit / Kredit) mengikut cawangan.</p>
+        </a>
+
+        <a href="arap.html" data-perm="akaun_arap" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-sky-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-sky-900 bg-sky-100 inline-block px-2 py-0.5 rounded mb-2">AR / AP</div>
+          <h4 class="font-bold text-slate-900">Invois AR &amp; Bil AP</h4>
+          <p class="text-xs text-slate-500 mt-1">Urus invois pelanggan, bil pembekal dan status bayaran.</p>
+        </a>
+
+        <a href="claims-budget.html" data-perm="akaun_claims" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-sky-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-sky-900 bg-sky-100 inline-block px-2 py-0.5 rounded mb-2">Tuntutan</div>
+          <h4 class="font-bold text-slate-900">Tuntutan &amp; Bajet</h4>
+          <p class="text-xs text-slate-500 mt-1">Hantar tuntutan perbelanjaan dan pantau peruntukan bajet.</p>
+        </a>
+
+        <a href="akaun-admin.html" data-perm="akaun_admin" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-sky-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-sky-900 bg-sky-100 inline-block px-2 py-0.5 rounded mb-2">Pentadbiran</div>
+          <h4 class="font-bold text-slate-900">COA, Audit &amp; Kunci Tempoh</h4>
+          <p class="text-xs text-slate-500 mt-1">Carta Akaun (COA), jejak audit dan kunci tempoh perakaunan.</p>
+        </a>
       </div>
+    </section>
 
-      <!-- CUTI / LEAVE -->
-      <div data-perm="dash_leave" data-min="VIEW" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-        <div>
-          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Cuti</span>
-          <h3 class="font-bold text-base text-slate-800 mt-2">Permohonan Cuti</h3>
-          <p class="text-xs text-slate-500 mt-1">Semak baki, mohon cuti, atau luluskan permohonan staf bawahan.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button data-perm="dash_leave" data-min="EDIT" onclick="showToast('Borang permohonan cuti dibuka.')" class="hidden bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-            + Mohon Cuti
-          </button>
-          <button data-perm="dash_leave" data-min="MANAGE" onclick="showToast('Senarai kelulusan cuti cawangan...')" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-            Kelulusan
-          </button>
-        </div>
+    <!-- SYSTEM ADMIN -->
+    <section class="space-y-3">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Pentadbiran Sistem</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <a href="users.html" data-perm="sys_users" data-min="VIEW"
+           class="hidden bg-white border border-slate-200 hover:border-purple-400 hover:shadow-md rounded-xl p-5 transition block">
+          <div class="text-xs font-bold text-purple-900 bg-purple-100 inline-block px-2 py-0.5 rounded mb-2">Akses</div>
+          <h4 class="font-bold text-slate-900">Pengguna &amp; Kebenaran</h4>
+          <p class="text-xs text-slate-500 mt-1">Urus akaun staf, skop cawangan dan matriks PBAC.</p>
+        </a>
       </div>
-
-      <!-- PENGUMUMAN -->
-      <div data-perm="dash_notices" data-min="VIEW" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-        <div>
-          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Info</span>
-          <h3 class="font-bold text-base text-slate-800 mt-2">Pengumuman Dalaman</h3>
-          <p class="text-xs text-slate-500 mt-1">Memo rasmi, jadual operasi dan makluman terkini KOSISWA.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="showToast('Tiada pengumuman baharu buat masa ini.')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg transition">
-            Baca Memo
-          </button>
-          <button data-perm="dash_notices" data-min="EDIT" onclick="showToast('Borang pengumuman baharu dibuka.')" class="hidden bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-            + Pengumuman
-          </button>
-        </div>
-      </div>
-
-      <!-- DIREKTORI -->
-      <div data-perm="dash_directory" data-min="VIEW" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-        <div>
-          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">Direktori</span>
-          <h3 class="font-bold text-base text-slate-800 mt-2">Staf &amp; Cawangan</h3>
-          <p class="text-xs text-slate-500 mt-1">Maklumat hubungan dan senarai cawangan aktif KOSISWA UMT.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="showToast('Memuatkan direktori cawangan...')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg transition">
-            Lihat Direktori
-          </button>
-        </div>
-      </div>
-
-      <!-- MYAKAUN PRO LAUNCHER -->
-      <a href="myakaun.html" data-perm="akaun_reports" data-min="VIEW" class="hidden bg-gradient-to-br from-purple-950 to-purple-800 text-white rounded-2xl p-5 shadow-md hover:shadow-lg transition flex flex-col justify-between gap-4">
-        <div>
-          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Kewangan</span>
-          <h3 class="font-bold text-lg mt-2">MyAkaun Pro</h3>
-          <p class="text-xs text-purple-200 mt-1">Penyata kewangan, jurnal bergu, invois AR/AP, tuntutan, bajet dan audit.</p>
-        </div>
-        <span class="text-xs font-semibold text-sky-300">Buka Modul Kewangan →</span>
-      </a>
-
-      <!-- PENGURUSAN PENGGUNA (SUPER ADMIN / sys_users: MANAGE) -->
-      <div data-perm="sys_users" data-min="VIEW" class="hidden bg-white border-2 border-purple-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-        <div>
-          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-purple-900 text-white px-2 py-0.5 rounded-full">Sistem</span>
-          <h3 class="font-bold text-base text-slate-800 mt-2">Pengurusan Pengguna</h3>
-          <p class="text-xs text-slate-500 mt-1">Cipta akaun, tetapkan skop cawangan &amp; kawal tahap akses setiap modul.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="showToast('Membuka panel Pengurusan Pengguna...')" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-            Urus Pengguna &amp; Akses
-          </button>
-        </div>
-      </div>
-
     </section>
   </main>
 
-  <!-- MODAL: TUKAR ID / KATA LALUAN -->
-  <div id="credentialsModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-purple-950">Tukar ID / Kata Laluan</h3>
-        <button onclick="closeCredentialsModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
-      </div>
-      <form id="credentialsForm" onsubmit="submitCredentials(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Login ID Baharu</label>
-          <input id="newLoginId" type="text" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-700" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Kata Laluan Baharu (min 4 aksara)</label>
-          <input id="newPassword" type="password" minlength="4" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-700" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeCredentialsModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg">Batal</button>
-          <button id="saveCredBtn" type="submit" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">Simpan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script src="kosiswa-core.js"></script>
   <script>
-    function openCredentialsModal() {
-      document.getElementById("newLoginId").value = session?.user?.loginId || "";
-      document.getElementById("newPassword").value = "";
-      document.getElementById("credentialsModal").classList.remove("hidden");
-    }
-
-    function closeCredentialsModal() {
-      document.getElementById("credentialsModal").classList.add("hidden");
-    }
-
-    async function submitCredentials(e) {
-      e.preventDefault();
-      const btn = document.getElementById("saveCredBtn");
-      const newLoginId = document.getElementById("newLoginId").value.trim();
-      const newPassword = document.getElementById("newPassword").value;
-
-      setBtnLoading(btn, true, "Menyimpan...");
-      try {
-        await apiCall("changeMyCredentials", { newLoginId, newPassword });
-        showToast("ID & kata laluan berjaya dikemas kini. Sila log masuk semula.");
-        closeCredentialsModal();
-        setTimeout(() => logout(), 1200);
-      } catch (err) {
-        showToast(err.message || "Gagal mengemas kini kata laluan.", true);
-      } finally {
-        setBtnLoading(btn, false);
-      }
-    }
-
     (function init() {
       if (!loadSession({ requireAuth: true })) return;
+      const el = document.getElementById("welcomeName");
+      if (el && session?.user) {
+        el.textContent = session.user.name || session.user.loginId || "Warga KOSISWA";
+      }
     })();
   </script>
 </body>
