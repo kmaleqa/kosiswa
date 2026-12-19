@@ -1,0 +1,25 @@
+{
+  "name": "Warga KOSISWA & MyAkaun Pro",
+  "short_name": "KOSISWA",
+  "description": "Portal Rasmi, Sistem Kehadiran & Perakaunan Warga KOSISWA UMT",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#581c87",
+  "theme_color": "#581c87",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
