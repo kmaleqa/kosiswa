@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log Masuk — Warga KOSISWA UMT</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#581c87" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      /* Gradient background following the KOSISWA logo theme */
+      background: linear-gradient(180deg, #3b0764 0%, #682d7d 28%, rgba(0, 124, 158, 0.35) 62%, #ffffff 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+      color: #1e293b;
+    }
+    .card {
+      width: 100%;
+      max-width: 448px;
+      background-color: #ffffff;
+      border-radius: 16px;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 25px 50px -12px rgba(59, 7, 100, 0.25);
+      padding: 32px;
+    }
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .logo-wrap svg {
+      width: 144px;
+      height: auto;
+      display: block;
+    }
+    .header-text {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .header-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #3b0764;
+    }
+    /* Accent bar inspired by Warga Marmoris, using KOSISWA colors */
+    .title-bar {
+      height: 4px;
+      width: 64px;
+      margin: 8px auto 0;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #682d7d, #007c9e, #00a0d2);
+    }
+    .error-box {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      background-color: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #be123c;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .error-box.show { display: block; }
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus {
+      border-color: #007c9e;
+      box-shadow: 0 0 0 2px rgba(0, 160, 210, 0.25);
+    }
+    button {
+      width: 100%;
+      background: linear-gradient(90deg, #581c87, #682d7d);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      box-shadow: 0 4px 6px -1px rgba(88, 28, 135, 0.25);
+    }
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.7; cursor: not-allowed; }
+    .footer-text {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- EXACT KOSISWA UMT LOGO -->
+    <div class="logo-wrap">
+      <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <g id="kosiswa-box-login">
+            <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+            <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+            <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+            <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+            <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+          </g>
+        </defs>
+        <use href="#kosiswa-box-login" transform="translate(160, 12) scale(1.04)" />
+        <use href="#kosiswa-box-login" transform="translate(94, 125) scale(0.68)" />
+        <use href="#kosiswa-box-login" transform="translate(226, 125) scale(0.68)" />
+        <text x="160" y="305"
+              text-anchor="middle"
+              font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+              font-size="56"
+              font-weight="700"
+              letter-spacing="1.5"
+              fill="#682d7d">KOSISWA</text>
+        <text x="160" y="328"
+              text-anchor="middle"
+              font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+              font-size="18.2"
+              font-weight="300"
+              letter-spacing="0.2"
+              fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+      </svg>
+    </div>
+
+    <div class="header-text">
+      <h1>Portal Warga KOSISWA</h1>
+      <div class="title-bar"></div>
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="loginId">ID Pengguna</label>
+        <input id="loginId" type="text" required autocomplete="username" placeholder="" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Kata Laluan</label>
+        <input id="password" type="password" required autocomplete="current-password" placeholder="" />
+      </div>
+
+      <button id="btnLogin" type="submit">Log Masuk</button>
+    </form>
+
+    <p class="footer-text">
+      Koperasi Mahasiswa Universiti Malaysia Terengganu Berhad
+    </p>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyiUdjBSSMFqpMSw9m-SlnfuADyumphKSi6YWZRGcV4xcPvwGKjUyZhqHMbBgOQ2it_/exec";
+
+    (function checkExistingSession() {
+      const raw = localStorage.getItem("kosiswa_session");
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.token) {
+            window.location.href = "dashboard.html";
+          }
+        } catch (e) {
+          localStorage.removeItem("kosiswa_session");
+        }
+      }
+    })();
+
+    function showError(msg) {
+      const el = document.getElementById("errorBox");
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("errorBox").classList.remove("show");
+
+      const btn = document.getElementById("btnLogin");
+      btn.disabled = true;
+      btn.textContent = "Mengesahkan...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "LOGIN",
+            login_id: document.getElementById("loginId").value.trim(),
+            password: document.getElementById("password").value
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          throw new Error(json.error || "ID pengguna atau kata laluan tidak sah.");
+        }
+        localStorage.setItem("kosiswa_session", JSON.stringify(json.data));
+        window.location.href = "dashboard.html";
+      } catch (err) {
+        showError(err.message || "Gagal menyambung ke pelayan.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Log Masuk";
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
