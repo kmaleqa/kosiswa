@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warga KOSISWA — Portal Staf &amp; Operasi</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#581c87" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+  <!-- BRANCH-SCOPED SEARCH-AS-YOU-TYPE ACCOUNT LIST -->
+  <datalist id="branchCoaList"></datalist>
+
+  <!-- TOP BAR -->
+  <header class="bg-purple-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
+            <defs>
+              <g id="kosiswa-box-dash">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-dash" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-dash" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-dash" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">Warga KOSISWA UMT</h1>
+          <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a id="navMyAkaun" href="myakaun.html" class="hidden bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+          MyAkaun Pro
+        </a>
+        <button onclick="logout()" class="bg-purple-800 hover:bg-purple-700 text-xs font-semibold px-3 py-2 rounded-lg transition">
+          Log Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- NOTIFICATION BANNER -->
+    <div id="toast" class="hidden p-3 rounded-lg text-sm font-medium border"></div>
+
+    <!-- NAVIGATION TABS (Swipeable on mobile) -->
+    <div id="tabBar" class="flex flex-nowrap overflow-x-auto gap-2 border-b border-slate-200 pb-3">
+      <button id="tabBtnClock" data-tab="secClock" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-purple-900 text-white">Kehadiran (QR)</button>
+      <button id="tabBtnLive" data-tab="secLive" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Kehadiran</button>
+      <button id="tabBtnLeave" data-tab="secLeave" class="tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Cuti &amp; Slip Gaji</button>
+      <button id="tabBtnJournal" data-tab="secJournal" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Jurnal Cawangan</button>
+      <button id="tabBtnAdmin" data-tab="secAdmin" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Pentadbiran</button>
+      <button id="tabBtnProfiles" data-tab="secProfiles" class="hidden tab-btn whitespace-nowrap shrink-0 px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-slate-300 text-slate-700">Profil &amp; Akses</button>
+    </div>
+
+    <!-- 1. KEHADIRAN (CAMERA QR ONLY) -->
+    <section id="secClock" class="hidden tab-panel space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Imbas QR Kehadiran (Kamera Sahaja)</h2>
+            <p class="text-xs text-slate-500">Pengesahan GPS &amp; Kod QR automatik. Tiada input manual dibenarkan.</p>
+          </div>
+          <span id="shiftStatusBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+            Status: Memuatkan...
+          </span>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 items-start">
+          <div>
+            <div id="qr-reader" class="w-full rounded-xl overflow-hidden border border-slate-300 bg-slate-900 min-h-[260px]"></div>
+            <p id="gpsStatus" class="text-xs text-slate-500 mt-2">Mengesan lokasi GPS...</p>
+            <div class="flex gap-2 mt-3">
+              <button id="btnStartScanIn" onclick="startQrScanner('CLOCK_IN')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm">
+                Imbas QR — Clock In
+              </button>
+              <button id="btnStartScanOut" onclick="startQrScanner('CLOCK_OUT')" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm">
+                Imbas QR — Clock Out
+              </button>
+            </div>
+            <button id="btnStopScan" onclick="stopQrScanner()" class="hidden w-full mt-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 rounded-lg text-xs">
+              Hentikan Kamera
+            </button>
+          </div>
+
+          <div>
+            <h3 class="font-bold text-sm text-slate-700 mb-2">Rekod Kehadiran Saya (Terkini)</h3>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-xs">
+                <thead class="bg-slate-100 text-slate-600">
+                  <tr>
+                    <th class="p-2 text-left">Tarikh</th>
+                    <th class="p-2 text-left">Masuk</th>
+                    <th class="p-2 text-left">Keluar</th>
+                    <th class="p-2 text-right">Jam</th>
+                    <th class="p-2 text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="myLogsBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. KEHADIRAN CAWANGAN SEMASA -->
+    <section id="secLive" class="hidden tab-panel space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Kehadiran Langsung Staf</h2>
+            <p class="text-xs text-slate-500">Hanya memaparkan staf aktif dalam cawangan anda. (Auto-muat semula setiap 60s)</p>
+          </div>
+          <button id="btnRefreshLive" onclick="loadDashboardState()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg">
+            Muat Semula
+          </button>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2.5 text-left">Log ID</th>
+                <th class="p-2.5 text-left">Staf (Login ID)</th>
+                <th class="p-2.5 text-left">Cawangan</th>
+                <th class="p-2.5 text-left">Masa Masuk</th>
+                <th class="p-2.5 text-center">Status</th>
+                <th class="p-2.5 text-right">Tindakan Rehat</th>
+              </tr>
+            </thead>
+            <tbody id="liveAttendanceBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CUTI & SLIP GAJI -->
+    <section id="secLeave" class="hidden tab-panel space-y-4">
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-base font-bold mb-3">Mohon Cuti</h2>
+          <form id="leaveForm" class="space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Cuti</label>
+              <select id="lvType" class="w-full border border-slate-300 rounded-lg p-2">
+                <option>Cuti Tahunan</option>
+                <option>Cuti Sakit (MC)</option>
+                <option>Cuti Kecemasan</option>
+                <option>Cuti Tanpa Gaji</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Mula</label>
+                <input id="lvStart" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Tamat</label>
+                <input id="lvEnd" type="date" required class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Sebab</label>
+              <textarea id="lvReason" rows="2" required class="w-full border border-slate-300 rounded-lg p-2"></textarea>
+            </div>
+            <button id="btnSubmitLeave" type="submit" class="w-full bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">
+              Hantar Permohonan Cuti
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-base font-bold mb-3">Penyata Gaji / Elaun (PDF)</h2>
+          <form id="payslipForm" class="space-y-3 text-sm">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan</label>
+                <select id="psMonth" class="w-full border border-slate-300 rounded-lg p-2">
+                  <option value="1">Januari</option><option value="2">Februari</option><option value="3">Mac</option>
+                  <option value="4">April</option><option value="5">Mei</option><option value="6">Jun</option>
+                  <option value="7">Julai</option><option value="8">Ogos</option><option value="9">September</option>
+                  <option value="10">Oktober</option><option value="11">November</option><option value="12">Disember</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun</label>
+                <input id="psYear" type="number" required class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Emel Penerima</label>
+              <input id="psEmail" type="email" required placeholder="contoh@umt.edu.my" class="w-full border border-slate-300 rounded-lg p-2" />
+            </div>
+            <button id="btnSubmitPayslip" type="submit" class="w-full bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">
+              Jana &amp; Hantar Slip Gaji PDF
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div id="leaveApprovalCard" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-base mb-3">Kelulusan Cuti Staf (Cawangan Anda)</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2 text-left">ID</th>
+                <th class="p-2 text-left">Staf</th>
+                <th class="p-2 text-left">Cawangan</th>
+                <th class="p-2 text-left">Jenis</th>
+                <th class="p-2 text-left">Tarikh</th>
+                <th class="p-2 text-left">Sebab</th>
+                <th class="p-2 text-right">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="pendingLeavesBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-sm mb-2">Sejarah Cuti Saya</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2 text-left">ID</th>
+                <th class="p-2 text-left">Jenis</th>
+                <th class="p-2 text-left">Mula</th>
+                <th class="p-2 text-left">Tamat</th>
+                <th class="p-2 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="myLeavesBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. JURNAL CAWANGAN (DRAF SAHAJA) -->
+    <section id="secJournal" class="hidden tab-panel space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Rekod Jurnal Cawangan (Draf)</h2>
+            <p class="text-xs text-slate-500">Hanya akaun yang ditetapkan kepada cawangan anda dipaparkan. Draf akan disemak oleh HQ di MyAkaun Pro.</p>
+          </div>
+          <span id="jrnBranchBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-900"></span>
+        </div>
+
+        <form id="dashJrnForm" class="space-y-3 text-xs">
+          <div class="grid md:grid-cols-3 gap-2">
+            <input id="djDate" type="date" required class="border border-slate-300 rounded-lg p-2" />
+            <input id="djRef" placeholder="Rujukan (cth: JUALAN-1912)" class="border border-slate-300 rounded-lg p-2" />
+            <input id="djDesc" placeholder="Keterangan Umum (cth: Jualan Harian Kafe)" required class="border border-slate-300 rounded-lg p-2" />
+          </div>
+
+          <div id="djLines" class="space-y-2"></div>
+
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+            <div class="flex gap-2">
+              <button type="button" onclick="addDashJrnLine()" class="bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded font-semibold">+ Baris</button>
+              <button id="btnSaveDashJrn" type="submit" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white px-5 py-1.5 rounded font-semibold">Simpan Draf Jurnal</button>
+            </div>
+            <p id="djTotalsWrap" class="text-xs text-slate-600">
+              Jumlah Dr: <b id="djSumDr">0.00</b> | Jumlah Cr: <b id="djSumCr">0.00</b>
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-sm mb-2">Rekod Jurnal Cawangan (Terkini)</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2 text-left">Jurnal ID</th>
+                <th class="p-2 text-left">Tarikh</th>
+                <th class="p-2 text-left">Akaun</th>
+                <th class="p-2 text-left">Butiran</th>
+                <th class="p-2 text-right">Debit</th>
+                <th class="p-2 text-right">Kredit</th>
+                <th class="p-2 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="dashLedgerBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. PENTADBIRAN -->
+    <section id="secAdmin" class="hidden tab-panel space-y-4">
+      <div class="grid md:grid-cols-2 gap-4">
+        <div id="cardAddBranch" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-base font-bold mb-3">Tambah Cawangan Baharu</h2>
+          <form id="branchForm" class="space-y-2.5 text-sm">
+            <input id="brId" required placeholder="Kod Cawangan (cth: SS)" class="w-full border border-slate-300 rounded-lg p-2" />
+            <input id="brName" required placeholder="Nama Cawangan" class="w-full border border-slate-300 rounded-lg p-2" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="brLat" type="number" step="any" placeholder="GPS Lat" class="w-full border border-slate-300 rounded-lg p-2" />
+              <input id="brLon" type="number" step="any" placeholder="GPS Lon" class="w-full border border-slate-300 rounded-lg p-2" />
+            </div>
+            <input id="brQr" required placeholder="QR Secret Code" class="w-full border border-slate-300 rounded-lg p-2" />
+            <button id="btnSubmitBranch" type="submit" class="w-full bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">
+              Simpan Cawangan
+            </button>
+          </form>
+        </div>
+
+        <div id="cardAssignRole" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <h2 class="text-base font-bold mb-3">Tetapkan Jawatan &amp; Akses MyAkaun</h2>
+          <form id="roleForm" class="space-y-2.5 text-sm">
+            <input id="rlUserId" required placeholder="Login ID Staf" class="w-full border border-slate-300 rounded-lg p-2" />
+            <select id="rlRole" class="w-full border border-slate-300 rounded-lg p-2">
+              <option value="PART_TIME">PART_TIME</option>
+              <option value="FULL_TIME">FULL_TIME</option>
+              <option value="PENYELIA">PENYELIA</option>
+              <option value="PENGURUS_CAWANGAN">PENGURUS_CAWANGAN</option>
+              <option value="PENGURUS_KEWANGAN">PENGURUS_KEWANGAN</option>
+              <option value="PENGURUS">PENGURUS</option>
+              <option value="PENGERUSI">PENGERUSI</option>
+            </select>
+            <select id="rlMyAkaun" class="w-full border border-slate-300 rounded-lg p-2">
+              <option value="NONE">Tiada Akses MyAkaun (NONE)</option>
+              <option value="CLERK">MyAkaun: CLERK (Cawangan Sahaja)</option>
+              <option value="ACCOUNTANT">MyAkaun: ACCOUNTANT (HQ)</option>
+              <option value="ADMIN">MyAkaun: ADMIN (HQ)</option>
+            </select>
+            <button id="btnSubmitRole" type="submit" class="w-full bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-semibold py-2 rounded-lg">
+              Kemaskini Akses Staf
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PENGURUSAN PROFIL & HAK AKSES (PENGERUSI SAHAJA) -->
+    <section id="secProfiles" class="hidden tab-panel space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Cipta Profil &amp; Tetapan Akses Pengguna</h2>
+            <p class="text-xs text-slate-500">Eksklusif untuk <b>PENGERUSI</b>. Kawal paparan tab, cawangan, dan had tindakan setiap staf.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Akses: PENGERUSI Sahaja</span>
+        </div>
+
+        <form id="profileForm" class="space-y-5 text-sm">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wide text-purple-900 mb-2">1. Maklumat Asas Profil</h3>
+            <div class="grid md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Penuh</label>
+                <input id="pfName" type="text" required placeholder="cth: Ahmad bin Ali" class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Login ID</label>
+                <input id="pfLoginId" type="text" required placeholder="cth: STAF015" class="w-full border border-slate-300 rounded-lg p-2 font-mono uppercase" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Laluan Awal</label>
+                <input id="pfPassword" type="password" required placeholder="Minimum 6 aksara" class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Emel (Pilihan)</label>
+                <input id="pfEmail" type="email" placeholder="contoh@umt.edu.my" class="w-full border border-slate-300 rounded-lg p-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cawangan Ditetapkan</label>
+                <select id="pfBranch" required class="w-full border border-slate-300 rounded-lg p-2">
+                  <option value="ALL">ALL (Semua Cawangan / HQ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jawatan (Template Lalai)</label>
+                <select id="pfRole" onchange="applyRolePreset(this.value)" class="w-full border border-slate-300 rounded-lg p-2">
+                  <option value="PART_TIME">PART_TIME</option>
+                  <option value="FULL_TIME">FULL_TIME</option>
+                  <option value="PENYELIA">PENYELIA</option>
+                  <option value="PENGURUS_CAWANGAN">PENGURUS_CAWANGAN</option>
+                  <option value="PENGURUS_KEWANGAN">PENGURUS_KEWANGAN</option>
+                  <option value="PENGURUS">PENGURUS</option>
+                  <option value="PENGERUSI">PENGERUSI</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wide text-purple-900">2. Apa Yang Boleh Dilihat (Paparan Tab)</h3>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permClockIn" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Wajib Imbas QR Kehadiran (Tab Kehadiran)
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permLive" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Lihat Kehadiran Staf Cawangan
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permLeaveTab" type="checkbox" checked class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Lihat Cuti &amp; Slip Gaji Saya
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permJournal" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Lihat &amp; Rekod Jurnal Cawangan (Draf)
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permAdmin" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Lihat Tab Pentadbiran
+              </label>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wide text-purple-900">3. Had Tindakan &amp; Akses MyAkaun</h3>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permManageBreaks" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Boleh Mula/Tamat Rehat Staf Lain
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permApproveLeave" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Boleh Lulus / Tolak Permohonan Cuti
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permManageBranches" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Boleh Tambah / Edit Cawangan
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="permAssignRoles" type="checkbox" class="rounded border-slate-300 text-purple-900 focus:ring-purple-900" />
+                Boleh Tukar Jawatan Staf
+              </label>
+              <div class="pt-1">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tahap Akses MyAkaun Pro</label>
+                <select id="pfMyAkaun" class="w-full border border-slate-300 rounded-lg p-1.5 text-xs bg-white">
+                  <option value="NONE">NONE (Tiada Akses)</option>
+                  <option value="CLERK">CLERK (Draf Cawangan Sahaja)</option>
+                  <option value="ACCOUNTANT">ACCOUNTANT (HQ — Post &amp; Penyata)</option>
+                  <option value="ADMIN">ADMIN (HQ — Akses Penuh)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input id="pfActive" type="checkbox" checked class="rounded border-slate-300 text-emerald-600" />
+              Aktifkan Akaun Serta-Merta
+            </label>
+            <div class="flex gap-2">
+              <button type="reset" onclick="applyRolePreset('PART_TIME')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-lg text-xs">
+                Reset
+              </button>
+              <button id="btnSaveProfile" type="submit" class="bg-purple-900 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold px-6 py-2 rounded-lg text-xs">
+                Cipta Profil &amp; Simpan Akses
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-sm text-slate-800">Senarai Profil Staf Berdaftar</h3>
+          <span class="text-[11px] text-slate-400">Backend belum disambung (Mod Pratonton HTML)</span>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2 text-left">Login ID</th>
+                <th class="p-2 text-left">Nama</th>
+                <th class="p-2 text-left">Cawangan</th>
+                <th class="p-2 text-left">Jawatan</th>
+                <th class="p-2 text-left">MyAkaun</th>
+                <th class="p-2 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="profilesListBody" class="divide-y divide-slate-100">
+              <tr><td colspan="6" class="p-3 text-center text-slate-400">Profil yang dicipta akan dipaparkan di sini sementara waktu.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyiUdjBSSMFqpMSw9m-SlnfuADyumphKSi6YWZRGcV4xcPvwGKjUyZhqHMbBgOQ2it_/exec";
+    let session = null;
+    let html5QrCode = null;
+    let activeScanAction = null;
+    let currentGps = "";
+    let activeTabId = "";
+    let branchAllowedCodes = new Set();
+    const previewProfiles = [];
+
+    const ROLE_PRESETS = {
+      PART_TIME:          { clockIn: true,  live: false, leave: true, journal: false, admin: false, breaks: false, approveLeave: false, branches: false, assign: false, myAkaun: "NONE" },
+      FULL_TIME:          { clockIn: true,  live: false, leave: true, journal: false, admin: false, breaks: false, approveLeave: false, branches: false, assign: false, myAkaun: "NONE" },
+      PENYELIA:           { clockIn: true,  live: true,  leave: true, journal: true,  admin: false, breaks: true,  approveLeave: false, branches: false, assign: false, myAkaun: "NONE" },
+      PENGURUS_CAWANGAN:  { clockIn: false, live: true,  leave: true, journal: true,  admin: false, breaks: true,  approveLeave: true,  branches: false, assign: false, myAkaun: "CLERK" },
+      PENGURUS_KEWANGAN:  { clockIn: false, live: true,  leave: true, journal: true,  admin: false, breaks: false, approveLeave: false, branches: false, assign: false, myAkaun: "ACCOUNTANT" },
+      PENGURUS:           { clockIn: false, live: true,  leave: true, journal: true,  admin: true,  breaks: true,  approveLeave: true,  branches: true,  assign: true,  myAkaun: "ACCOUNTANT" },
+      PENGERUSI:          { clockIn: false, live: true,  leave: true, journal: true,  admin: true,  breaks: true,  approveLeave: true,  branches: true,  assign: true,  myAkaun: "ADMIN" }
+    };
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "p-3 rounded-lg text-sm font-medium border " + (
+        isError ? "bg-rose-50 text-rose-800 border-rose-200" : "bg-emerald-50 text-emerald-800 border-emerald-200"
+      );
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 5000);
+    }
+
+    function setBtnLoading(btn, isLoading, loadingText = "Menyimpan...") {
+      if (!btn) return;
+      if (isLoading) {
+        btn.dataset.origText = btn.textContent;
+        btn.textContent = loadingText;
+        btn.disabled = true;
+      } else {
+        btn.textContent = btn.dataset.origText || btn.textContent;
+        btn.disabled = false;
+      }
+    }
+
+    async function apiCall(action, extra = {}) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, token: session?.token, ...extra })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        if (/token|sesi|unauth|expired/i.test(json.error || "")) {
+          logout();
+        }
+        throw new Error(json.error || "Ralat API.");
+      }
+      return json.data;
+    }
+
+    function logout() {
+      localStorage.removeItem("kosiswa_session");
+      window.location.href = "index.html";
+    }
+
+    function switchTab(tabId) {
+      activeTabId = tabId;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.remove("bg-purple-900", "text-white");
+        b.classList.add("bg-white", "border", "border-slate-300", "text-slate-700");
+      });
+      const panel = document.getElementById(tabId);
+      if (panel) panel.classList.remove("hidden");
+      const btn = document.querySelector(`[data-tab="${tabId}"]`);
+      if (btn) {
+        btn.classList.remove("bg-white", "border", "border-slate-300", "text-slate-700");
+        btn.classList.add("bg-purple-900", "text-white");
+      }
+      if (tabId !== "secClock") stopQrScanner();
+    }
+
+    function applyPermissionsUI(perms, user) {
+      document.getElementById("userBadge").textContent = `${user.Name} • ${user.Role} (${user.Branch_ID})`;
+
+      if (perms.canAccessMyAkaun) document.getElementById("navMyAkaun").classList.remove("hidden");
+
+      let firstTab = "secLeave";
+      if (perms.canUpdateSales) document.getElementById("tabBtnJournal").classList.remove("hidden");
+      if (perms.canManageBranches || perms.canAssignRoles) {
+        document.getElementById("tabBtnAdmin").classList.remove("hidden");
+        if (perms.canManageBranches) document.getElementById("cardAddBranch").classList.remove("hidden");
+        if (perms.canAssignRoles) document.getElementById("cardAssignRole").classList.remove("hidden");
+      }
+      if (user.Role === "PENGERUSI") {
+        document.getElementById("tabBtnProfiles").classList.remove("hidden");
+      }
+      if (perms.canApproveLeave) document.getElementById("leaveApprovalCard").classList.remove("hidden");
+      if (perms.canViewLiveAttendance) {
+        document.getElementById("tabBtnLive").classList.remove("hidden");
+        firstTab = "secLive";
+      }
+      if (perms.requiresClockIn) {
+        document.getElementById("tabBtnClock").classList.remove("hidden");
+        firstTab = "secClock";
+      }
+
+      if (!activeTabId) switchTab(firstTab);
+    }
+
+    function applyRolePreset(role) {
+      const p = ROLE_PRESETS[role] || ROLE_PRESETS.PART_TIME;
+      document.getElementById("permClockIn").checked = p.clockIn;
+      document.getElementById("permLive").checked = p.live;
+      document.getElementById("permLeaveTab").checked = p.leave;
+      document.getElementById("permJournal").checked = p.journal;
+      document.getElementById("permAdmin").checked = p.admin;
+      document.getElementById("permManageBreaks").checked = p.breaks;
+      document.getElementById("permApproveLeave").checked = p.approveLeave;
+      document.getElementById("permManageBranches").checked = p.branches;
+      document.getElementById("permAssignRoles").checked = p.assign;
+      document.getElementById("pfMyAkaun").value = p.myAkaun;
+    }
+
+    async function loadProfileBranches() {
+      if (session?.user?.Role !== "PENGERUSI") return;
+      try {
+        const branches = await apiCall("GET_BRANCHES");
+        const sel = document.getElementById("pfBranch");
+        sel.innerHTML = `<option value="ALL">ALL (Semua Cawangan / HQ)</option>` +
+          (branches || []).map(b => `<option value="${esc(b.Branch_ID)}">${esc(b.Branch_ID)} - ${esc(b.Branch_Name)}</option>`).join("");
+      } catch (err) {}
+    }
+
+    async function loadDashboardState() {
+      const refreshBtn = document.getElementById("btnRefreshLive");
+      setBtnLoading(refreshBtn, true, "Memuat...");
+      try {
+        const data = await apiCall("GET_DASHBOARD_STATE");
+        session.user = data.user;
+        session.permissions = data.permissions;
+        localStorage.setItem("kosiswa_session", JSON.stringify(session));
+
+        const badge = document.getElementById("shiftStatusBadge");
+        if (data.activeShift) {
+          badge.textContent = `Status: ${data.activeShift.Status} (${data.activeShift.Branch_ID})`;
+          badge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+        } else {
+          badge.textContent = "Status: Belum Clock In";
+          badge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700";
+        }
+
+        document.getElementById("myLogsBody").innerHTML = (data.myLogs || []).map(r => `
+          <tr>
+            <td class="p-2">${esc(r.Date || "-")}</td>
+            <td class="p-2">${esc(r.Clock_In || "-")}</td>
+            <td class="p-2">${esc(r.Clock_Out || "-")}</td>
+            <td class="p-2 text-right">${Number(r.Hours || 0).toFixed(2)}</td>
+            <td class="p-2 text-center font-semibold">${esc(r.Status || "-")}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada rekod kehadiran.</td></tr>`;
+
+        document.getElementById("liveAttendanceBody").innerHTML = (data.branchLiveAttendance || []).map(r => `
+          <tr>
+            <td class="p-2.5 font-mono">${esc(r.Log_ID)}</td>
+            <td class="p-2.5 font-semibold">${esc(r.Login_ID)}</td>
+            <td class="p-2.5">${esc(r.Branch_ID)}</td>
+            <td class="p-2.5">${esc(r.Clock_In)}</td>
+            <td class="p-2.5 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${r.Status === "On Break" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}">
+                ${esc(r.Status)}
+              </span>
+            </td>
+            <td class="p-2.5 text-right space-x-1">
+              ${data.permissions.canManageBreaks ? (
+                r.Status === "On Break"
+                  ? `<button onclick="manageBreak('${esc(r.Log_ID)}','END_BREAK', this)" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-[11px] font-semibold">Tamat Rehat</button>`
+                  : `<button onclick="manageBreak('${esc(r.Log_ID)}','START_BREAK', this)" class="bg-amber-500 text-white px-2.5 py-1 rounded text-[11px] font-semibold">Mula Rehat</button>`
+              ) : ""}
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="6" class="p-3 text-center text-slate-400">Tiada staf aktif di cawangan ini buat masa ini.</td></tr>`;
+
+        document.getElementById("myLeavesBody").innerHTML = (data.myLeaves || []).map(l => `
+          <tr>
+            <td class="p-2 font-mono">${esc(l.Leave_ID)}</td>
+            <td class="p-2">${esc(l.Leave_Type)}</td>
+            <td class="p-2">${esc(l.Start_Date)}</td>
+            <td class="p-2">${esc(l.End_Date)}</td>
+            <td class="p-2 text-center font-semibold">${esc(l.Status)}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">Tiada rekod cuti.</td></tr>`;
+
+        document.getElementById("pendingLeavesBody").innerHTML = (data.pendingApprovals || []).map(l => `
+          <tr>
+            <td class="p-2 font-mono">${esc(l.Leave_ID)}</td>
+            <td class="p-2 font-semibold">${esc(l.Login_ID)}</td>
+            <td class="p-2">${esc(l.Branch_ID)}</td>
+            <td class="p-2">${esc(l.Leave_Type)}</td>
+            <td class="p-2">${esc(l.Start_Date)} - ${esc(l.End_Date)}</td>
+            <td class="p-2">${esc(l.Reason)}</td>
+            <td class="p-2 text-right space-x-1">
+              <button onclick="decideLeave('${esc(l.Leave_ID)}','Approved', this)" class="bg-emerald-600 text-white px-2 py-1 rounded text-[11px]">Lulus</button>
+              <button onclick="decideLeave('${esc(l.Leave_ID)}','Rejected', this)" class="bg-rose-600 text-white px-2 py-1 rounded text-[11px]">Tolak</button>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada permohonan cuti menunggu kelulusan.</td></tr>`;
+
+        if (data.permissions.canUpdateSales) loadBranchJournal();
+        if (data.user.Role === "PENGERUSI") loadProfileBranches();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(refreshBtn, false);
+      }
+    }
+
+    async function manageBreak(logId, action, btn) {
+      setBtnLoading(btn, true, "...");
+      try {
+        const res = await apiCall(action, { log_id: logId });
+        showToast(res.message);
+        loadDashboardState();
+      } catch (err) {
+        showToast(err.message, true);
+        setBtnLoading(btn, false);
+      }
+    }
+
+    async function decideLeave(leaveId, decision, btn) {
+      if (decision === "Rejected" && !confirm(`Tolak permohonan cuti ${leaveId}?`)) return;
+      setBtnLoading(btn, true, "...");
+      try {
+        const res = await apiCall("APPROVE_LEAVE", { leave_id: leaveId, decision });
+        showToast(res.message);
+        loadDashboardState();
+      } catch (err) {
+        showToast(err.message, true);
+        setBtnLoading(btn, false);
+      }
+    }
+
+    function updateGps() {
+      if (!navigator.geolocation) {
+        document.getElementById("gpsStatus").textContent = "GPS tidak disokong oleh pelayar ini.";
+        return;
+      }
+      document.getElementById("gpsStatus").textContent = "Mengesan lokasi GPS...";
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          currentGps = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+          document.getElementById("gpsStatus").textContent = `GPS Sedia: ${currentGps}`;
+        },
+        () => {
+          document.getElementById("gpsStatus").textContent = "Sila benarkan akses lokasi GPS untuk Clock In/Out.";
+        },
+        { enableHighAccuracy: true }
+      );
+    }
+
+    async function startQrScanner(action) {
+      if (action === "CLOCK_OUT" && !confirm("Teruskan imbas QR untuk Clock Out?")) return;
+      if (!currentGps) {
+        showToast("Lokasi GPS belum sedia. Sila benarkan akses lokasi.", true);
+        updateGps();
+        return;
+      }
+      activeScanAction = action;
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("qr-reader");
+      document.getElementById("btnStopScan").classList.remove("hidden");
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          async (decodedText) => {
+            await stopQrScanner();
+            try {
+              const res = await apiCall(activeScanAction, {
+                branch_id: session.user.Branch_ID,
+                qr_scanned: decodedText.trim(),
+                gps_location: currentGps
+              });
+              showToast(res.message);
+              loadDashboardState();
+            } catch (err) {
+              showToast(err.message, true);
+            }
+          }
+        );
+      } catch (err) {
+        showToast("Gagal membuka kamera: " + err, true);
+      }
+    }
+
+    async function stopQrScanner() {
+      document.getElementById("btnStopScan").classList.add("hidden");
+      if (html5QrCode && html5QrCode.isScanning) {
+        try { await html5QrCode.stop(); } catch (e) {}
+      }
+    }
+
+    // --- JURNAL CAWANGAN ---
+    function addDashJrnLine() {
+      const div = document.createElement("div");
+      div.className = "dj-line grid grid-cols-12 gap-2 items-center";
+      div.innerHTML = `
+        <input list="branchCoaList" placeholder="Kod Akaun" required class="dj-acc col-span-3 border border-slate-300 rounded p-1.5" />
+        <input type="text" placeholder="Butiran baris" class="dj-desc col-span-4 border border-slate-300 rounded p-1.5" />
+        <input type="number" step="0.01" min="0" placeholder="Debit" oninput="calcDashJrnTotals()" class="dj-dr col-span-2 border border-slate-300 rounded p-1.5 text-right" />
+        <input type="number" step="0.01" min="0" placeholder="Kredit" oninput="calcDashJrnTotals()" class="dj-cr col-span-2 border border-slate-300 rounded p-1.5 text-right" />
+        <button type="button" onclick="this.parentElement.remove(); calcDashJrnTotals();" class="col-span-1 text-rose-600 font-bold hover:text-rose-800">✕</button>
+      `;
+      document.getElementById("djLines").appendChild(div);
+    }
+
+    function calcDashJrnTotals() {
+      let dr = 0, cr = 0;
+      document.querySelectorAll(".dj-line").forEach(row => {
+        dr += Number(row.querySelector(".dj-dr").value || 0);
+        cr += Number(row.querySelector(".dj-cr").value || 0);
+      });
+      document.getElementById("djSumDr").textContent = dr.toFixed(2);
+      document.getElementById("djSumCr").textContent = cr.toFixed(2);
+      const wrap = document.getElementById("djTotalsWrap");
+      if (dr > 0 && Math.abs(dr - cr) < 0.005) {
+        wrap.className = "text-xs font-semibold text-emerald-700";
+      } else if (dr > 0 || cr > 0) {
+        wrap.className = "text-xs font-semibold text-rose-600";
+      } else {
+        wrap.className = "text-xs text-slate-600";
+      }
+      return { dr, cr };
+    }
+
+    async function loadBranchJournal() {
+      try {
+        const userBranch = session.user.Branch_ID;
+        const isTop = ["PENGERUSI", "PENGURUS", "PENGURUS_KEWANGAN"].includes(session.user.Role) || userBranch === "ALL";
+
+        const coa = await apiCall("GET_COA");
+        const allowedCoa = isTop
+          ? coa
+          : coa.filter(a => a.Branch_ID === userBranch || a.Branch_ID === "ALL");
+
+        branchAllowedCodes = new Set(allowedCoa.map(a => String(a.Account_Code).trim()));
+        document.getElementById("branchCoaList").innerHTML = allowedCoa.map(a =>
+          `<option value="${esc(a.Account_Code)}">${esc(a.Account_Code)} — ${esc(a.Account_Name)} (${esc(a.Account_Type)})</option>`
+        ).join("");
+
+        const rows = await apiCall("SEARCH_LEDGER", { query: "", branch_id: userBranch });
+        document.getElementById("dashLedgerBody").innerHTML = (rows || []).slice(0, 30).map(r => `
+          <tr>
+            <td class="p-2 font-mono">${esc(r.Journal_ID)}</td>
+            <td class="p-2">${esc(r.Date)}</td>
+            <td class="p-2 font-mono">${esc(r.Account_Code)}</td>
+            <td class="p-2">${esc(r.Description)}</td>
+            <td class="p-2 text-right">${Number(r.Debit || 0).toFixed(2)}</td>
+            <td class="p-2 text-right">${Number(r.Credit || 0).toFixed(2)}</td>
+            <td class="p-2 text-center font-bold">${esc(r.Status)}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="7" class="p-3 text-center text-slate-400">Tiada rekod jurnal cawangan.</td></tr>`;
+      } catch (err) {
+        showToast("Gagal memuatkan jurnal cawangan: " + err.message, true);
+      }
+    }
+
+    // Tab listeners
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Leave form
+    document.getElementById("leaveForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitLeave");
+      setBtnLoading(btn, true, "Menghantar...");
+      try {
+        const res = await apiCall("APPLY_LEAVE", {
+          leave_type: document.getElementById("lvType").value,
+          start_date: document.getElementById("lvStart").value,
+          end_date: document.getElementById("lvEnd").value,
+          reason: document.getElementById("lvReason").value.trim()
+        });
+        showToast(res.message || "Permohonan cuti berjaya dihantar.");
+        e.target.reset();
+        loadDashboardState();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    });
+
+    // Payslip form (PATCHED -> GENERATE_PAYSLIP_PDF)
+    document.getElementById("payslipForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitPayslip");
+      setBtnLoading(btn, true, "Menjana PDF...");
+      try {
+        const res = await apiCall("GENERATE_PAYSLIP_PDF", {
+          month: Number(document.getElementById("psMonth").value),
+          year: Number(document.getElementById("psYear").value),
+          email: document.getElementById("psEmail").value.trim()
+        });
+        showToast(res.message || "Slip gaji berjaya dijana dan dihantar.");
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    });
+
+    // Branch Journal form
+    document.getElementById("dashJrnForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const { dr, cr } = calcDashJrnTotals();
+      if (dr <= 0 || Math.abs(dr - cr) >= 0.005) {
+        return showToast("Jurnal tidak seimbang! Jumlah Debit dan Kredit mesti sama dan lebih besar daripada 0.", true);
+      }
+
+      const lines = [];
+      for (const row of document.querySelectorAll(".dj-line")) {
+        const code = row.querySelector(".dj-acc").value.trim();
+        const debit = Number(row.querySelector(".dj-dr").value || 0);
+        const credit = Number(row.querySelector(".dj-cr").value || 0);
+        if (!code) continue;
+
+        if (!branchAllowedCodes.has(code)) {
+          return showToast(`Akaun "${code}" tidak dibenarkan untuk cawangan ${session.user.Branch_ID}.`, true);
+        }
+        lines.push({
+          account_code: code,
+          description: row.querySelector(".dj-desc").value.trim() || document.getElementById("djDesc").value.trim(),
+          debit,
+          credit
+        });
+      }
+
+      const btn = document.getElementById("btnSaveDashJrn");
+      setBtnLoading(btn, true, "Menyimpan...");
+      try {
+        const res = await apiCall("CREATE_JOURNAL", {
+          branch_id: session.user.Branch_ID,
+          date: document.getElementById("djDate").value,
+          reference: document.getElementById("djRef").value.trim(),
+          description: document.getElementById("djDesc").value.trim(),
+          lines
+        });
+        showToast(res.message || "Draf jurnal cawangan berjaya disimpan.");
+        e.target.reset();
+        document.getElementById("djDate").value = new Date().toISOString().split("T")[0];
+        document.getElementById("djLines").innerHTML = "";
+        addDashJrnLine();
+        addDashJrnLine();
+        calcDashJrnTotals();
+        loadBranchJournal();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    });
+
+    // Add branch form
+    document.getElementById("branchForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitBranch");
+      setBtnLoading(btn, true, "Menyimpan...");
+      try {
+        const res = await apiCall("ADD_BRANCH", {
+          branch_id: document.getElementById("brId").value.trim().toUpperCase(),
+          branch_name: document.getElementById("brName").value.trim(),
+          gps_lat: document.getElementById("brLat").value,
+          gps_lon: document.getElementById("brLon").value,
+          qr_secret: document.getElementById("brQr").value.trim()
+        });
+        showToast(res.message || "Cawangan baharu berjaya disimpan.");
+        e.target.reset();
+        loadProfileBranches();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    });
+
+    // Assign role form (PATCHED -> ASSIGN_USER_ROLE, target_login_id, myakaun_role)
+    document.getElementById("roleForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitRole");
+      setBtnLoading(btn, true, "Mengemaskini...");
+      try {
+        const res = await apiCall("ASSIGN_USER_ROLE", {
+          target_login_id: document.getElementById("rlUserId").value.trim(),
+          role: document.getElementById("rlRole").value,
+          myakaun_role: document.getElementById("rlMyAkaun").value
+        });
+        showToast(res.message || "Akses staf berjaya dikemaskini.");
+        e.target.reset();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    });
+
+    // Create Profile & Access form (PENGERUSI only — HTML preview mode)
+    document.getElementById("profileForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (session?.user?.Role !== "PENGERUSI") {
+        return showToast("Akses ditolak. Hanya PENGERUSI boleh mencipta profil.", true);
+      }
+
+      const profile = {
+        name: document.getElementById("pfName").value.trim(),
+        login_id: document.getElementById("pfLoginId").value.trim().toUpperCase(),
+        email: document.getElementById("pfEmail").value.trim(),
+        branch_id: document.getElementById("pfBranch").value,
+        role: document.getElementById("pfRole").value,
+        myakaun_access: document.getElementById("pfMyAkaun").value,
+        is_active: document.getElementById("pfActive").checked,
+        permissions: {
+          requiresClockIn: document.getElementById("permClockIn").checked,
+          canViewLiveAttendance: document.getElementById("permLive").checked,
+          canViewLeave: document.getElementById("permLeaveTab").checked,
+          canUpdateSales: document.getElementById("permJournal").checked,
+          canViewAdmin: document.getElementById("permAdmin").checked,
+          canManageBreaks: document.getElementById("permManageBreaks").checked,
+          canApproveLeave: document.getElementById("permApproveLeave").checked,
+          canManageBranches: document.getElementById("permManageBranches").checked,
+          canAssignRoles: document.getElementById("permAssignRoles").checked
+        }
+      };
+
+      previewProfiles.unshift(profile);
+      document.getElementById("profilesListBody").innerHTML = previewProfiles.map(p => `
+        <tr>
+          <td class="p-2 font-mono font-bold">${esc(p.login_id)}</td>
+          <td class="p-2">${esc(p.name)}</td>
+          <td class="p-2">${esc(p.branch_id)}</td>
+          <td class="p-2">${esc(p.role)}</td>
+          <td class="p-2">${esc(p.myakaun_access)}</td>
+          <td class="p-2 text-center font-bold ${p.is_active ? "text-emerald-700" : "text-rose-600"}">
+            ${p.is_active ? "AKTIF" : "NYAHAKTIF"}
+          </td>
+        </tr>
+      `).join("");
+
+      showToast(`Pratonton: Profil ${profile.login_id} sedia disimpan (tunggu sambungan backend).`);
+      e.target.reset();
+      applyRolePreset("PART_TIME");
+    });
+
+    // Auto-refresh live attendance every 60s when visible
+    setInterval(() => {
+      if (activeTabId === "secLive" && document.visibilityState === "visible") {
+        loadDashboardState();
+      }
+    }, 60000);
+
+    // Init
+    (function init() {
+      const raw = localStorage.getItem("kosiswa_session");
+      if (!raw) {
+        window.location.href = "index.html";
+        return;
+      }
+      try {
+        session = JSON.parse(raw);
+        if (!session || !session.token) throw new Error("Invalid session");
+      } catch (e) {
+        logout();
+        return;
+      }
+
+      const now = new Date();
+      document.getElementById("psMonth").value = String(now.getMonth() + 1);
+      document.getElementById("psYear").value = String(now.getFullYear());
+      document.getElementById("djDate").value = now.toISOString().split("T")[0];
+      document.getElementById("jrnBranchBadge").textContent = `Cawangan: ${session.user.Branch_ID}`;
+      addDashJrnLine();
+      addDashJrnLine();
+      applyRolePreset("PART_TIME");
+
+      if (session.permissions && session.user) {
+        applyPermissionsUI(session.permissions, session.user);
+      }
+      updateGps();
+      loadDashboardState();
+    })();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
