@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#581c87" />
+  <title>Invois AR &amp; Bil AP — MyAkaun Pro | KOSISWA UMT</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="kosiswa-core.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+  <!-- TOP BAR (UNIFIED KOSISWA PURPLE THEME) -->
+  <header class="bg-purple-950 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
+            <defs>
+              <g id="kosiswa-box-nav">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-nav" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-nav" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-nav" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">MyAkaun Pro</h1>
+          <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Portal Staf</a>
+        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
+      </div>
+    </div>
+
+    <!-- MULTI-PAGE MODULE NAV (PBAC) -->
+    <nav class="bg-purple-900 border-t border-purple-800">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
+        <a href="myakaun.html" data-perm="akaun_reports" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" data-perm="akaun_journal" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" data-perm="akaun_arap" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">Invois AR &amp; Bil AP</a>
+        <a href="claims-budget.html" data-perm="akaun_claims" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Tuntutan &amp; Bajet</a>
+        <a href="akaun-admin.html" data-perm="akaun_admin" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden no-print"></div>
+
+    <!-- PAGE HEADER & BRANCH FILTER -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">Invois AR &amp; Bil AP</h2>
+        <p class="text-xs text-slate-500">Urus akaun belum terima (pelanggan), akaun belum bayar (pembekal), dan laporan umur hutang.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <select id="branchFilter" onchange="loadAll()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white font-medium">
+          <option value="ALL">Semua Cawangan (Dibenarkan)</option>
+        </select>
+        <button onclick="loadAll()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-3 py-2 rounded-lg transition">Muat Semula</button>
+        <button onclick="openDocModal('AR')" data-perm="akaun_arap" data-min="EDIT" class="hidden bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">+ Invois AR</button>
+        <button onclick="openDocModal('AP')" data-perm="akaun_arap" data-min="EDIT" class="hidden bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">+ Bil AP</button>
+      </div>
+    </div>
+
+    <!-- SUMMARY KPI CARDS -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs text-slate-500 font-medium">Jumlah AR Belum Terima</p>
+        <p id="kpiArTotal" class="text-lg font-bold text-purple-900 mt-1">RM 0.00</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs text-slate-500 font-medium">AR Tertunggak (Overdue)</p>
+        <p id="kpiArOverdue" class="text-lg font-bold text-rose-600 mt-1">RM 0.00</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs text-slate-500 font-medium">Jumlah AP Belum Bayar</p>
+        <p id="kpiApTotal" class="text-lg font-bold text-sky-700 mt-1">RM 0.00</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs text-slate-500 font-medium">AP Tertunggak (Overdue)</p>
+        <p id="kpiApOverdue" class="text-lg font-bold text-amber-600 mt-1">RM 0.00</p>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="border-b border-slate-200 px-4 flex flex-wrap items-center justify-between gap-2 bg-slate-50 no-print">
+        <div class="flex gap-1 py-2">
+          <button id="tabBtnAR" onclick="switchTab('AR')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-900 text-white">Invois AR</button>
+          <button id="tabBtnAP" onclick="switchTab('AP')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200">Bil AP</button>
+          <button id="tabBtnAging" onclick="switchTab('AGING')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200">Umur Hutang (Aging)</button>
+        </div>
+        <div class="flex items-center gap-2 py-2">
+          <input id="searchBox" oninput="renderActiveTab()" type="text" placeholder="Cari no dokumen / nama..." class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white w-48" />
+          <button onclick="exportCurrentTab()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Eksport CSV</button>
+        </div>
+      </div>
+
+      <!-- TAB: INVOICES AR -->
+      <div id="tabPanelAR" class="overflow-x-auto">
+        <table id="tableAR" class="w-full text-xs text-left">
+          <thead class="bg-purple-900 text-white">
+            <tr>
+              <th class="px-3 py-2.5">No. Invois</th>
+              <th class="px-3 py-2.5">Tarikh</th>
+              <th class="px-3 py-2.5">Tarikh Akhir</th>
+              <th class="px-3 py-2.5">Cawangan</th>
+              <th class="px-3 py-2.5">Pelanggan</th>
+              <th class="px-3 py-2.5 text-right">Jumlah (RM)</th>
+              <th class="px-3 py-2.5 text-right">Dibayar (RM)</th>
+              <th class="px-3 py-2.5 text-right">Baki (RM)</th>
+              <th class="px-3 py-2.5 text-center">Status</th>
+              <th class="px-3 py-2.5">Jurnal ID</th>
+              <th class="px-3 py-2.5 text-center no-print" data-no-export="true">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAR" class="divide-y divide-slate-100">
+            <tr><td colspan="11" class="text-center py-8 text-slate-400">Memuatkan data Invois AR...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TAB: BILLS AP -->
+      <div id="tabPanelAP" class="hidden overflow-x-auto">
+        <table id="tableAP" class="w-full text-xs text-left">
+          <thead class="bg-purple-900 text-white">
+            <tr>
+              <th class="px-3 py-2.5">No. Bil</th>
+              <th class="px-3 py-2.5">Tarikh</th>
+              <th class="px-3 py-2.5">Tarikh Akhir</th>
+              <th class="px-3 py-2.5">Cawangan</th>
+              <th class="px-3 py-2.5">Pembekal</th>
+              <th class="px-3 py-2.5 text-right">Jumlah (RM)</th>
+              <th class="px-3 py-2.5 text-right">Dibayar (RM)</th>
+              <th class="px-3 py-2.5 text-right">Baki (RM)</th>
+              <th class="px-3 py-2.5 text-center">Status</th>
+              <th class="px-3 py-2.5">Jurnal ID</th>
+              <th class="px-3 py-2.5 text-center no-print" data-no-export="true">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAP" class="divide-y divide-slate-100">
+            <tr><td colspan="11" class="text-center py-8 text-slate-400">Memuatkan data Bil AP...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TAB: AGING SUMMARY -->
+      <div id="tabPanelAging" class="hidden overflow-x-auto">
+        <table id="tableAging" class="w-full text-xs text-left">
+          <thead class="bg-purple-900 text-white">
+            <tr>
+              <th class="px-3 py-2.5">Jenis</th>
+              <th class="px-3 py-2.5 text-right">Semasa (0-30 Hari)</th>
+              <th class="px-3 py-2.5 text-right">31-60 Hari</th>
+              <th class="px-3 py-2.5 text-right">61-90 Hari</th>
+              <th class="px-3 py-2.5 text-right">&gt; 90 Hari</th>
+              <th class="px-3 py-2.5 text-right">Jumlah Baki (RM)</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAging" class="divide-y divide-slate-100">
+            <tr><td colspan="6" class="text-center py-8 text-slate-400">Memuatkan laporan umur hutang...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: CREATE AR INVOICE / AP BILL -->
+  <div id="docModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden">
+      <div class="bg-purple-950 text-white px-4 py-3 flex items-center justify-between">
+        <h3 id="docModalTitle" class="font-bold text-sm">Rekod Baru</h3>
+        <button onclick="closeDocModal()" class="text-purple-200 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <form id="docForm" onsubmit="submitDoc(event)" class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="docType" value="AR" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tarikh</label>
+            <input type="date" id="docDate" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tarikh Akhir (Due)</label>
+            <input type="date" id="docDueDate" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Cawangan</label>
+          <select id="docBranch" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white"></select>
+        </div>
+        <div>
+          <label id="docPartyLabel" class="block font-semibold text-slate-700 mb-1">Nama Pelanggan</label>
+          <input type="text" id="docParty" required placeholder="Cth: Syarikat ABC Sdn Bhd" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Jumlah (RM)</label>
+          <input type="number" id="docAmount" required step="0.01" min="0.01" placeholder="0.00" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Keterangan Ringkas</label>
+          <input type="text" id="docDesc" placeholder="Opsyenal" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDocModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" id="docSubmitBtn" class="px-4 py-2 rounded-lg bg-purple-900 hover:bg-purple-800 text-white font-semibold">Simpan &amp; Rekod</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD PAYMENT -->
+  <div id="payModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="bg-purple-950 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Rekod Bayaran</h3>
+        <button onclick="closePayModal()" class="text-purple-200 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <form onsubmit="submitPayment(event)" class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="payType" />
+        <input type="hidden" id="payDocNo" />
+        <p class="text-slate-600">Dokumen: <strong id="payDocLabel" class="text-slate-900"></strong></p>
+        <p class="text-slate-600">Baki Semasa: <strong id="payBalanceLabel" class="text-rose-600"></strong></p>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tarikh Bayaran</label>
+          <input type="date" id="payDate" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Amaun Bayaran (RM)</label>
+          <input type="number" id="payAmount" required step="0.01" min="0.01" class="w-full border border-slate-300 rounded-lg px-2.5 py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closePayModal()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Batal</button>
+          <button type="submit" id="paySubmitBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Sahkan Bayaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let arRows = [];
+    let apRows = [];
+    let activeTab = "AR";
+    const DEFAULT_BRANCHES = ["HQ", "SS", "CAFE", "BOOK"];
+
+    function initBranches() {
+      const scope = session?.user?.branchScope || ["ALL"];
+      const allowed = scope.includes("ALL") ? DEFAULT_BRANCHES : scope;
+
+      const filterEl = document.getElementById("branchFilter");
+      const docBranchEl = document.getElementById("docBranch");
+
+      filterEl.innerHTML = scope.includes("ALL")
+        ? `<option value="ALL">Semua Cawangan</option>`
+        : "";
+      docBranchEl.innerHTML = "";
+
+      allowed.forEach(b => {
+        filterEl.innerHTML += `<option value="${esc(b)}">${esc(b)}</option>`;
+        docBranchEl.innerHTML += `<option value="${esc(b)}">${esc(b)}</option>`;
+      });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ["AR", "AP", "AGING"].forEach(t => {
+        const panelId = t === "AGING" ? "tabPanelAging" : `tabPanel${t}`;
+        const btnId = t === "AGING" ? "tabBtnAging" : `tabBtn${t}`;
+        document.getElementById(panelId).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(btnId);
+        if (t === tab) {
+          btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-900 text-white";
+        } else {
+          btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200";
+        }
+      });
+      renderActiveTab();
+    }
+
+    function exportCurrentTab() {
+      if (activeTab === "AR") exportTableToCsv("tableAR", `KOSISWA_AR_${todayISO()}.csv`);
+      else if (activeTab === "AP") exportTableToCsv("tableAP", `KOSISWA_AP_${todayISO()}.csv`);
+      else exportTableToCsv("tableAging", `KOSISWA_Aging_${todayISO()}.csv`);
+    }
+
+    function daysPastDue(dueDateStr) {
+      if (!dueDateStr) return 0;
+      const due = new Date(dueDateStr);
+      const now = new Date();
+      return Math.floor((now - due) / (1000 * 60 * 60 * 24));
+    }
+
+    function statusBadge(status, isOverdue) {
+      const s = String(status || "OPEN").toUpperCase();
+      if (s === "PAID") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">DIBAYAR</span>`;
+      if (s === "VOID") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">BATAL</span>`;
+      if (isOverdue) return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">TERTUNGGAK</span>`;
+      if (s === "PARTIAL") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">SEPARA</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">TERBUKA</span>`;
+    }
+
+    function renderDocTable(tbodyId, rows, type) {
+      const tbody = document.getElementById(tbodyId);
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      const canManage = hasPerm("akaun_arap", "MANAGE");
+
+      const filtered = rows.filter(r => {
+        if (!q) return true;
+        const docNo = String(type === "AR" ? r.Invoice_No : r.Bill_No || "").toLowerCase();
+        const party = String(type === "AR" ? r.Customer_Name : r.Supplier_Name || "").toLowerCase();
+        return docNo.includes(q) || party.includes(q);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-8 text-slate-400">Tiada rekod ditemui.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const docNo = type === "AR" ? r.Invoice_No : r.Bill_No;
+        const party = type === "AR" ? r.Customer_Name : r.Supplier_Name;
+        const total = Number(r.Total_Amount || 0);
+        const paid = Number(r.Paid_Amount || 0);
+        const balance = Math.max(0, total - paid);
+        const overdue = balance > 0 && String(r.Status).toUpperCase() !== "VOID" && daysPastDue(r.Due_Date) > 0;
+
+        const actions = (canManage && balance > 0 && String(r.Status).toUpperCase() !== "VOID")
+          ? `<button onclick="openPayModal('${type}','${esc(docNo)}',${balance})" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">Bayar</button>`
+          : `<span class="text-slate-300">-</span>`;
+
+        return `
+          <tr class="hover:bg-purple-50/40">
+            <td class="px-3 py-2 font-mono font-semibold text-purple-950">${esc(docNo)}</td>
+            <td class="px-3 py-2">${esc(String(r.Date || "").slice(0, 10))}</td>
+            <td class="px-3 py-2 ${overdue ? "text-rose-600 font-semibold" : ""}">${esc(String(r.Due_Date || "").slice(0, 10))}</td>
+            <td class="px-3 py-2 font-semibold">${esc(r.Branch_ID)}</td>
+            <td class="px-3 py-2">${esc(party)}</td>
+            <td class="px-3 py-2 text-right font-mono">${fmtMoney(total)}</td>
+            <td class="px-3 py-2 text-right font-mono text-emerald-700">${fmtMoney(paid)}</td>
+            <td class="px-3 py-2 text-right font-mono font-semibold">${fmtMoney(balance)}</td>
+            <td class="px-3 py-2 text-center">${statusBadge(r.Status, overdue)}</td>
+            <td class="px-3 py-2 font-mono text-slate-500">${esc(r.Journal_ID || "-")}</td>
+            <td class="px-3 py-2 text-center no-print" data-no-export="true">${actions}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function calcAgingBucket(rows) {
+      const b = { b30: 0, b60: 0, b90: 0, bOver: 0, total: 0 };
+      rows.forEach(r => {
+        if (String(r.Status).toUpperCase() === "VOID") return;
+        const bal = Math.max(0, Number(r.Total_Amount || 0) - Number(r.Paid_Amount || 0));
+        if (bal <= 0) return;
+        const d = daysPastDue(r.Due_Date);
+        if (d <= 30) b.b30 += bal;
+        else if (d <= 60) b.b60 += bal;
+        else if (d <= 90) b.b90 += bal;
+        else b.bOver += bal;
+        b.total += bal;
+      });
+      return b;
+    }
+
+    function renderAging() {
+      const arB = calcAgingBucket(arRows);
+      const apB = calcAgingBucket(apRows);
+      document.getElementById("tbodyAging").innerHTML = `
+        <tr class="hover:bg-purple-50/40">
+          <td class="px-3 py-3 font-bold text-purple-900">Akaun Belum Terima (AR)</td>
+          <td class="px-3 py-3 text-right font-mono">${fmtMoney(arB.b30)}</td>
+          <td class="px-3 py-3 text-right font-mono">${fmtMoney(arB.b60)}</td>
+          <td class="px-3 py-3 text-right font-mono">${fmtMoney(arB.b90)}</td>
+          <td class="px-3 py-3 text-right font-mono text-rose-600 font-semibold">${fmtMoney(arB.bOver)}</td>
+          <td class="px-3 py-3 text-right font-mono font-bold">${fmtMoney(arB.total)}</td>
+        </tr>
+        <tr class="hover:bg-purple-50/40">
+          <td class="px-3 py-3 font-bold text-sky-700">Akaun Belum Bayar (AP)</td>
+          <td class="px-3 py-3 text-right font-mono">${fmtMoney(apB.b30)}</td>
+          <td class="px-3 py-3 text-right font-mono">${fmtMoney(apB.b60)}</td>
+          <td class="px-3 py-3 text-right font-mono">${fmtMoney(apB.b90)}</td>
+          <td class="px-3 py-3 text-right font-mono text-amber-600 font-semibold">${fmtMoney(apB.bOver)}</td>
+          <td class="px-3 py-3 text-right font-mono font-bold">${fmtMoney(apB.total)}</td>
+        </tr>
+      `;
+    }
+
+    function updateKpis() {
+      let arTotal = 0, arOver = 0, apTotal = 0, apOver = 0;
+      arRows.forEach(r => {
+        if (String(r.Status).toUpperCase() === "VOID") return;
+        const bal = Math.max(0, Number(r.Total_Amount || 0) - Number(r.Paid_Amount || 0));
+        arTotal += bal;
+        if (bal > 0 && daysPastDue(r.Due_Date) > 0) arOver += bal;
+      });
+      apRows.forEach(r => {
+        if (String(r.Status).toUpperCase() === "VOID") return;
+        const bal = Math.max(0, Number(r.Total_Amount || 0) - Number(r.Paid_Amount || 0));
+        apTotal += bal;
+        if (bal > 0 && daysPastDue(r.Due_Date) > 0) apOver += bal;
+      });
+      document.getElementById("kpiArTotal").textContent = `RM ${fmtMoney(arTotal)}`;
+      document.getElementById("kpiArOverdue").textContent = `RM ${fmtMoney(arOver)}`;
+      document.getElementById("kpiApTotal").textContent = `RM ${fmtMoney(apTotal)}`;
+      document.getElementById("kpiApOverdue").textContent = `RM ${fmtMoney(apOver)}`;
+    }
+
+    function renderActiveTab() {
+      if (activeTab === "AR") renderDocTable("tbodyAR", arRows, "AR");
+      else if (activeTab === "AP") renderDocTable("tbodyAP", apRows, "AP");
+      else renderAging();
+    }
+
+    async function loadAll() {
+      const branchId = document.getElementById("branchFilter").value || "ALL";
+      try {
+        const data = await apiCall("listArAp", { branchId });
+        arRows = data?.invoices || [];
+        apRows = data?.bills || [];
+      } catch (err) {
+        showToast(err.message || "Gagal memuatkan data AR/AP.", true);
+        arRows = [];
+        apRows = [];
+      }
+      updateKpis();
+      renderActiveTab();
+    }
+
+    function openDocModal(type) {
+      document.getElementById("docType").value = type;
+      document.getElementById("docModalTitle").textContent = type === "AR" ? "Tambah Invois AR Baru" : "Tambah Bil AP Baru";
+      document.getElementById("docPartyLabel").textContent = type === "AR" ? "Nama Pelanggan" : "Nama Pembekal";
+      document.getElementById("docDate").value = todayISO();
+      document.getElementById("docDueDate").value = todayISO();
+      document.getElementById("docParty").value = "";
+      document.getElementById("docAmount").value = "";
+      document.getElementById("docDesc").value = "";
+      document.getElementById("docModal").classList.remove("hidden");
+    }
+
+    function closeDocModal() {
+      document.getElementById("docModal").classList.add("hidden");
+    }
+
+    async function submitDoc(e) {
+      e.preventDefault();
+      const btn = document.getElementById("docSubmitBtn");
+      setBtnLoading(btn, true, "Menyimpan...");
+      try {
+        const type = document.getElementById("docType").value;
+        await apiCall(type === "AR" ? "createInvoiceAR" : "createBillAP", {
+          date: document.getElementById("docDate").value,
+          dueDate: document.getElementById("docDueDate").value,
+          branchId: document.getElementById("docBranch").value,
+          partyName: document.getElementById("docParty").value.trim(),
+          amount: Number(document.getElementById("docAmount").value),
+          description: document.getElementById("docDesc").value.trim()
+        });
+        closeDocModal();
+        showToast(`${type === "AR" ? "Invois AR" : "Bil AP"} berjaya direkod.`);
+        await loadAll();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    function openPayModal(type, docNo, balance) {
+      document.getElementById("payType").value = type;
+      document.getElementById("payDocNo").value = docNo;
+      document.getElementById("payDocLabel").textContent = docNo;
+      document.getElementById("payBalanceLabel").textContent = `RM ${fmtMoney(balance)}`;
+      document.getElementById("payDate").value = todayISO();
+      document.getElementById("payAmount").value = Number(balance).toFixed(2);
+      document.getElementById("payAmount").max = Number(balance).toFixed(2);
+      document.getElementById("payModal").classList.remove("hidden");
+    }
+
+    function closePayModal() {
+      document.getElementById("payModal").classList.add("hidden");
+    }
+
+    async function submitPayment(e) {
+      e.preventDefault();
+      const btn = document.getElementById("paySubmitBtn");
+      setBtnLoading(btn, true, "Memproses...");
+      try {
+        await apiCall("recordArApPayment", {
+          type: document.getElementById("payType").value,
+          docNo: document.getElementById("payDocNo").value,
+          date: document.getElementById("payDate").value,
+          amount: Number(document.getElementById("payAmount").value)
+        });
+        closePayModal();
+        showToast("Bayaran berjaya direkod.");
+        await loadAll();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    (function init() {
+      if (!loadSession({ requireAuth: true, requirePerm: "akaun_arap", minLevel: "VIEW" })) return;
+      initBranches();
+      loadAll();
+    })();
+  </script>
+</body>
+</html>
