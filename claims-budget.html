@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tuntutan &amp; Bajet — MyAkaun Pro | KOSISWA UMT</title>
+  <meta name="theme-color" content="#581c87" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="kosiswa-core.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+  <!-- TOP BAR (UNIFIED KOSISWA PURPLE THEME) -->
+  <header class="bg-purple-950 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
+            <defs>
+              <g id="kosiswa-box-nav">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-nav" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-nav" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-nav" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">MyAkaun Pro</h1>
+          <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Portal Staf</a>
+        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
+      </div>
+    </div>
+
+    <!-- MULTI-PAGE MODULE NAV -->
+    <nav class="bg-purple-900 border-t border-purple-800">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
+        <a href="myakaun.html" data-perm="akaun_reports" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" data-perm="akaun_journal" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" data-perm="akaun_arap" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
+        <a href="claims-budget.html" data-perm="akaun_claims" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">Tuntutan &amp; Bajet</a>
+        <a href="akaun-admin.html" data-perm="akaun_admin" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">COA, Audit &amp; Tetapan</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Toast -->
+    <div id="toast" class="hidden no-print p-3 rounded-lg text-sm font-medium border"></div>
+
+    <!-- Page Title & Branch Filter -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-bold text-purple-950">Tuntutan Perbelanjaan &amp; Bajet</h2>
+        <p class="text-sm text-slate-600">Urus tuntutan staf, kelulusan kewangan, dan peruntukan bajet mengikut cawangan.</p>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <select id="filterBranch" onchange="loadAllData()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-purple-700 focus:outline-none">
+          <option value="ALL">Semua Cawangan</option>
+          <option value="HQ">HQ - Ibu Pejabat</option>
+          <option value="SS">SS - Kedai Serbaneka / Mart</option>
+          <option value="CAFE">CAFE - Kafe KOSISWA</option>
+          <option value="BOOK">BOOK - Kedai Buku &amp; Alat Tulis</option>
+        </select>
+        <button onclick="loadAllData()" class="bg-purple-900 hover:bg-purple-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">Muat Semula</button>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="flex gap-2 border-b border-slate-200 no-print">
+      <button id="tabBtnClaims" onclick="switchTab('claims')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-purple-900 text-purple-950">
+        Tuntutan Staf (Claims)
+      </button>
+      <button id="tabBtnBudget" onclick="switchTab('budget')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-purple-900">
+        Bajet &amp; Peruntukan
+      </button>
+    </div>
+
+    <!-- =====================================================
+         PANEL 1: TUNTUTAN (CLAIMS)
+         ===================================================== -->
+    <section id="panelClaims" class="space-y-6">
+      <!-- Submit Claim Form (Requires EDIT) -->
+      <div data-perm="akaun_claims" data-min="EDIT" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-purple-950 mb-4">Hantar Tuntutan Baru</h3>
+        <form id="claimForm" onsubmit="submitClaim(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh</label>
+            <input type="date" id="claimDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cawangan</label>
+            <select id="claimBranch" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-purple-700 focus:outline-none">
+              <option value="HQ">HQ - Ibu Pejabat</option>
+              <option value="SS">SS - Kedai Serbaneka / Mart</option>
+              <option value="CAFE">CAFE - Kafe KOSISWA</option>
+              <option value="BOOK">BOOK - Kedai Buku &amp; Alat Tulis</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori / Akaun</label>
+            <select id="claimCategory" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-purple-700 focus:outline-none">
+              <option value="5130">5130 - Alat Tulis &amp; Bekalan Pejabat</option>
+              <option value="5140">5140 - Penyelenggaraan &amp; Baik Pulih</option>
+              <option value="5120">5120 - Sewa &amp; Utiliti</option>
+              <option value="5190">5190 - Perbelanjaan Am &amp; Lain-lain</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Tuntutan</label>
+            <input type="text" id="claimDesc" required placeholder="Contoh: Belian kertas A4 &amp; toner pencetak HQ" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jumlah (RM)</label>
+            <input type="number" step="0.01" min="0.01" id="claimAmount" required placeholder="0.00" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pautan Resit (Google Drive URL — Pilihan)</label>
+            <input type="url" id="claimReceipt" placeholder="https://drive.google.com/..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" id="btnSubmitClaim" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold text-sm py-2.5 px-4 rounded-lg transition">
+              Hantar Tuntutan
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Claims Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Menunggu Kelulusan</p>
+          <p id="statPending" class="text-2xl font-bold text-amber-600 mt-1">RM 0.00</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Diluluskan (Posted)</p>
+          <p id="statApproved" class="text-2xl font-bold text-emerald-700 mt-1">RM 0.00</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500 uppercase">Ditolak</p>
+          <p id="statRejected" class="text-2xl font-bold text-rose-600 mt-1">RM 0.00</p>
+        </div>
+      </div>
+
+      <!-- Claims Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3 bg-purple-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm">Senarai Tuntutan</h3>
+          <button onclick="exportTableToCsv('claimsTable', 'kosiswa-tuntutan.csv')" class="no-print bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            Eksport CSV
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table id="claimsTable" class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3">ID</th>
+                <th class="px-4 py-3">Tarikh</th>
+                <th class="px-4 py-3">Pemohon</th>
+                <th class="px-4 py-3">Cawangan</th>
+                <th class="px-4 py-3">Kategori</th>
+                <th class="px-4 py-3">Keterangan</th>
+                <th class="px-4 py-3 text-right">Jumlah (RM)</th>
+                <th class="px-4 py-3">Resit</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 no-print" data-no-export="true">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="claimsBody" class="divide-y divide-slate-200">
+              <tr>
+                <td colspan="10" class="px-4 py-8 text-center text-slate-400">Memuatkan data tuntutan...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         PANEL 2: BAJET & PERUNTUKAN
+         ===================================================== -->
+    <section id="panelBudget" class="hidden space-y-6">
+      <!-- Set Budget Form (Requires MANAGE) -->
+      <div data-perm="akaun_claims" data-min="MANAGE" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <h3 class="font-bold text-purple-950 mb-4">Tetapkan / Kemas Kini Bajet Bulanan</h3>
+        <form id="budgetForm" onsubmit="saveBudget(event)" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun</label>
+            <input type="number" id="budgetYear" value="2026" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan</label>
+            <select id="budgetMonth" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-purple-700 focus:outline-none">
+              <option value="1">01 - Januari</option>
+              <option value="2">02 - Februari</option>
+              <option value="3">03 - Mac</option>
+              <option value="4">04 - April</option>
+              <option value="5">05 - Mei</option>
+              <option value="6">06 - Jun</option>
+              <option value="7">07 - Julai</option>
+              <option value="8">08 - Ogos</option>
+              <option value="9">09 - September</option>
+              <option value="10">10 - Oktober</option>
+              <option value="11">11 - November</option>
+              <option value="12">12 - Disember</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cawangan</label>
+            <select id="budgetBranch" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-purple-700 focus:outline-none">
+              <option value="HQ">HQ - Ibu Pejabat</option>
+              <option value="SS">SS - Kedai Serbaneka / Mart</option>
+              <option value="CAFE">CAFE - Kafe KOSISWA</option>
+              <option value="BOOK">BOOK - Kedai Buku &amp; Alat Tulis</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kod Akaun</label>
+            <select id="budgetAccount" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-purple-700 focus:outline-none">
+              <option value="5010">5010 - Kos Barang Dijual (COGS)</option>
+              <option value="5110">5110 - Gaji &amp; Elaun Staf</option>
+              <option value="5120">5120 - Sewa &amp; Utiliti</option>
+              <option value="5130">5130 - Alat Tulis &amp; Bekalan Pejabat</option>
+              <option value="5140">5140 - Penyelenggaraan &amp; Baik Pulih</option>
+              <option value="5190">5190 - Perbelanjaan Am &amp; Lain-lain</option>
+            </select>
+          </div>
+          <div class="flex flex-col justify-end gap-2">
+            <input type="number" step="0.01" min="0" id="budgetAmount" required placeholder="Jumlah (RM)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+            <button type="submit" id="btnSaveBudget" class="w-full bg-purple-900 hover:bg-purple-800 text-white font-semibold text-sm py-2 px-4 rounded-lg transition">
+              Simpan Bajet
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Budget Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3 bg-purple-900 text-white flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm">Ringkasan Bajet Semasa</h3>
+          <button onclick="exportTableToCsv('budgetTable', 'kosiswa-bajet.csv')" class="no-print bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            Eksport CSV
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table id="budgetTable" class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3">Tahun</th>
+                <th class="px-4 py-3">Bulan</th>
+                <th class="px-4 py-3">Cawangan</th>
+                <th class="px-4 py-3">Kod Akaun</th>
+                <th class="px-4 py-3 text-right">Bajet (RM)</th>
+                <th class="px-4 py-3 text-right">Sebenar (RM)</th>
+                <th class="px-4 py-3 text-right">Baki / Varians (RM)</th>
+              </tr>
+            </thead>
+            <tbody id="budgetBody" class="divide-y divide-slate-200">
+              <tr>
+                <td colspan="7" class="px-4 py-8 text-center text-slate-400">Memuatkan data bajet...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(tab) {
+      const isClaims = tab === "claims";
+      document.getElementById("panelClaims").classList.toggle("hidden", !isClaims);
+      document.getElementById("panelBudget").classList.toggle("hidden", isClaims);
+
+      document.getElementById("tabBtnClaims").className = isClaims
+        ? "px-4 py-2.5 text-sm font-semibold border-b-2 border-purple-900 text-purple-950"
+        : "px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-purple-900";
+
+      document.getElementById("tabBtnBudget").className = !isClaims
+        ? "px-4 py-2.5 text-sm font-semibold border-b-2 border-purple-900 text-purple-950"
+        : "px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-purple-900";
+    }
+
+    function statusBadge(status) {
+      const s = String(status || "").toUpperCase();
+      if (s === "APPROVED" || s === "POSTED") {
+        return `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">${esc(s)}</span>`;
+      }
+      if (s === "REJECTED") {
+        return `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">${esc(s)}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">${esc(s || "PENDING")}</span>`;
+    }
+
+    async function loadClaims() {
+      const tbody = document.getElementById("claimsBody");
+      const branch = document.getElementById("filterBranch").value;
+      try {
+        const data = await apiCall("getClaims", { branchId: branch });
+        const rows = Array.isArray(data) ? data : (data.claims || []);
+
+        let pending = 0, approved = 0, rejected = 0;
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">Tiada rekod tuntutan.</td></tr>`;
+        } else {
+          const canManage = hasPerm("akaun_claims", "MANAGE");
+          tbody.innerHTML = rows.map(r => {
+            const amt = Number(r.Amount || 0);
+            const st = String(r.Status || "PENDING").toUpperCase();
+            if (st === "APPROVED" || st === "POSTED") approved += amt;
+            else if (st === "REJECTED") rejected += amt;
+            else pending += amt;
+
+            const receiptLink = r.Receipt_URL
+              ? `<a href="${esc(r.Receipt_URL)}" target="_blank" rel="noopener" class="text-purple-800 hover:underline font-medium">Lihat</a>`
+              : `<span class="text-slate-400">-</span>`;
+
+            const actions = (canManage && st === "PENDING")
+              ? `<div class="flex gap-1">
+                   <button onclick="decideClaim('${esc(r.Claim_ID)}','APPROVED')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-2.5 py-1 rounded font-semibold">Lulus</button>
+                   <button onclick="decideClaim('${esc(r.Claim_ID)}','REJECTED')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs px-2.5 py-1 rounded font-semibold">Tolak</button>
+                 </div>`
+              : `<span class="text-xs text-slate-400">${esc(r.Approved_By || "-")}</span>`;
+
+            return `<tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-mono text-xs font-semibold text-purple-900">${esc(r.Claim_ID)}</td>
+              <td class="px-4 py-3 whitespace-nowrap">${esc(String(r.Date || "").slice(0, 10))}</td>
+              <td class="px-4 py-3">${esc(r.Login_ID)}</td>
+              <td class="px-4 py-3">${esc(r.Branch_ID)}</td>
+              <td class="px-4 py-3">${esc(r.Category)}</td>
+              <td class="px-4 py-3">${esc(r.Description)}</td>
+              <td class="px-4 py-3 text-right font-semibold">${fmtMoney(amt)}</td>
+              <td class="px-4 py-3">${receiptLink}</td>
+              <td class="px-4 py-3">${statusBadge(st)}</td>
+              <td class="px-4 py-3 no-print" data-no-export="true">${actions}</td>
+            </tr>`;
+          }).join("");
+        }
+
+        document.getElementById("statPending").textContent = "RM " + fmtMoney(pending);
+        document.getElementById("statApproved").textContent = "RM " + fmtMoney(approved);
+        document.getElementById("statRejected").textContent = "RM " + fmtMoney(rejected);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-6 text-center text-rose-600">${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    async function loadBudgets() {
+      const tbody = document.getElementById("budgetBody");
+      const branch = document.getElementById("filterBranch").value;
+      try {
+        const data = await apiCall("getBudgets", { branchId: branch });
+        const rows = Array.isArray(data) ? data : (data.budgets || []);
+
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Tiada rekod bajet ditetapkan.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = rows.map(r => {
+          const budgetAmt = Number(r.Budget_Amount || 0);
+          const actualAmt = Number(r.Actual_Amount || 0);
+          const variance = budgetAmt - actualAmt;
+          const varClass = variance < 0 ? "text-rose-600 font-semibold" : "text-emerald-700 font-semibold";
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-4 py-3">${esc(r.Year)}</td>
+            <td class="px-4 py-3">${String(r.Month || "").padStart(2, "0")}</td>
+            <td class="px-4 py-3">${esc(r.Branch_ID)}</td>
+            <td class="px-4 py-3 font-mono text-xs">${esc(r.Account_Code)}</td>
+            <td class="px-4 py-3 text-right">${fmtMoney(budgetAmt)}</td>
+            <td class="px-4 py-3 text-right">${fmtMoney(actualAmt)}</td>
+            <td class="px-4 py-3 text-right ${varClass}">${fmtMoney(variance)}</td>
+          </tr>`;
+        }).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-rose-600">${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    async function submitClaim(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSubmitClaim");
+      setBtnLoading(btn, true, "Menghantar...");
+      try {
+        await apiCall("submitClaim", {
+          date: document.getElementById("claimDate").value,
+          branchId: document.getElementById("claimBranch").value,
+          category: document.getElementById("claimCategory").value,
+          description: document.getElementById("claimDesc").value.trim(),
+          amount: Number(document.getElementById("claimAmount").value),
+          receiptUrl: document.getElementById("claimReceipt").value.trim()
+        });
+        showToast("Tuntutan berjaya dihantar dan menunggu kelulusan.");
+        document.getElementById("claimForm").reset();
+        document.getElementById("claimDate").value = todayISO();
+        await loadClaims();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    async function decideClaim(claimId, decision) {
+      const label = decision === "APPROVED" ? "MELULUSKAN" : "MENOLAK";
+      if (!confirm(`Adakah anda pasti mahu ${label} tuntutan ${claimId}?`)) return;
+      try {
+        await apiCall("decideClaim", { claimId, decision });
+        showToast(`Tuntutan ${claimId} telah dikemas kini kepada ${decision}.`);
+        await loadClaims();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function saveBudget(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSaveBudget");
+      setBtnLoading(btn, true, "Menyimpan...");
+      try {
+        await apiCall("saveBudget", {
+          year: Number(document.getElementById("budgetYear").value),
+          month: Number(document.getElementById("budgetMonth").value),
+          branchId: document.getElementById("budgetBranch").value,
+          accountCode: document.getElementById("budgetAccount").value,
+          budgetAmount: Number(document.getElementById("budgetAmount").value)
+        });
+        showToast("Bajet berjaya disimpan.");
+        document.getElementById("budgetAmount").value = "";
+        await loadBudgets();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    function loadAllData() {
+      loadClaims();
+      loadBudgets();
+    }
+
+    (function init() {
+      if (!loadSession({ requireAuth: true, requirePerm: "akaun_claims", minLevel: "VIEW" })) return;
+      document.getElementById("claimDate").value = todayISO();
+
+      // Pre-select user's branch if restricted to a single cawangan
+      const scope = session?.user?.branchScope || [];
+      if (!isSuperAdmin() && !scope.includes("ALL") && scope.length === 1) {
+        const b = scope[0];
+        const filterEl = document.getElementById("filterBranch");
+        if (filterEl) {
+          filterEl.value = b;
+          filterEl.disabled = true;
+        }
+        const claimBr = document.getElementById("claimBranch");
+        if (claimBr) claimBr.value = b;
+        const budgetBr = document.getElementById("budgetBranch");
+        if (budgetBr) budgetBr.value = b;
+      }
+
+      loadAllData();
+    })();
+  </script>
+</body>
+</html>
