@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COA, Audit &amp; Tetapan — MyAkaun Pro KOSISWA</title>
+  <meta name="theme-color" content="#581c87" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+  <!-- TOP BAR (UNIFIED KOSISWA PURPLE THEME) -->
+  <header class="bg-purple-950 text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-white rounded-lg p-1 shadow shrink-0">
+          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" class="w-10 h-11 block">
+            <defs>
+              <g id="kosiswa-box-nav">
+                <polygon points="0,0 -60,60 0,120 0,0" fill="#007c9e" />
+                <polygon points="0,0 60,60 0,120 0,0" fill="#00a0d2" />
+                <polygon points="-60,60 0,120 0,192 -60,132" fill="#82cceb" />
+                <polygon points="60,60 0,120 0,192 60,132" fill="#e6f2fa" />
+                <polygon points="0,78 20,98 0,118 -20,98" fill="#ffffff" />
+              </g>
+            </defs>
+            <use href="#kosiswa-box-nav" transform="translate(160, 12) scale(1.04)" />
+            <use href="#kosiswa-box-nav" transform="translate(94, 125) scale(0.68)" />
+            <use href="#kosiswa-box-nav" transform="translate(226, 125) scale(0.68)" />
+            <text x="160" y="305"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Arial Narrow', 'Segoe UI', Arial, sans-serif"
+                  font-size="56"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#682d7d">KOSISWA</text>
+            <text x="160" y="328"
+                  text-anchor="middle"
+                  font-family="'Montserrat', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  font-size="18.2"
+                  font-weight="300"
+                  letter-spacing="0.2"
+                  fill="#4a4a4a">Universiti Malaysia Terengganu</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">MyAkaun Pro</h1>
+          <p id="userBadge" class="text-xs text-purple-200">Memuatkan sesi...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Portal Staf</a>
+        <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">Log Keluar</button>
+      </div>
+    </div>
+
+    <!-- MULTI-PAGE MODULE NAV -->
+    <nav class="bg-purple-900 border-t border-purple-800">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-1.5 text-xs font-semibold">
+        <a href="myakaun.html" data-perm="akaun_reports" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Ringkasan &amp; Penyata</a>
+        <a href="journal.html" data-perm="akaun_journal" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Jurnal &amp; Lejar</a>
+        <a href="arap.html" data-perm="akaun_arap" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Invois AR &amp; Bil AP</a>
+        <a href="claims-budget.html" data-perm="akaun_claims" data-min="VIEW" class="hidden whitespace-nowrap px-3 py-1.5 rounded-md text-purple-100 hover:bg-purple-800 hover:text-white">Tuntutan &amp; Bajet</a>
+        <a href="akaun-admin.html" class="whitespace-nowrap px-3 py-1.5 rounded-md bg-sky-600 text-white">COA, Audit &amp; Tetapan</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+    <div id="toast" class="hidden no-print"></div>
+
+    <!-- FIRST-LOGIN PASSWORD CHANGE BANNER -->
+    <div id="mustChangePwBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="text-sm">
+        <strong class="font-bold">Perhatian Keselamatan:</strong> Anda sedang menggunakan kata laluan sementara. Sila tukar ID dan kata laluan anda sekarang.
+      </div>
+      <button onclick="switchTab('tab-account')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-2 rounded-lg">Tukar Sekarang</button>
+    </div>
+
+    <!-- SECTION TABS -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-2 flex flex-wrap gap-2 no-print">
+      <button data-tab="tab-coa" onclick="switchTab('tab-coa')" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold bg-purple-900 text-white">Carta Akaun (COA)</button>
+      <button data-tab="tab-locks" onclick="switchTab('tab-locks')" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Kunci Tempoh (Period Locks)</button>
+      <button data-tab="tab-audit" onclick="switchTab('tab-audit')" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Log Audit</button>
+      <button data-tab="tab-users" data-perm="sys_users" data-min="VIEW" onclick="switchTab('tab-users')" class="hidden tab-btn px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Pengguna &amp; Akses</button>
+      <button data-tab="tab-account" onclick="switchTab('tab-account')" class="tab-btn px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Akaun Saya</button>
+    </div>
+
+    <!-- ===================================================
+         TAB 1: CHART OF ACCOUNTS (COA)
+         =================================================== -->
+    <section id="tab-coa" class="tab-panel space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-bold text-base text-purple-950">Carta Akaun (Chart of Accounts)</h2>
+            <p class="text-xs text-slate-500">Kod 4 digit: 1xxx Aset • 2xxx Liabiliti • 3xxx Ekuiti • 4xxx Hasil • 5xxx Belanja</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="coaSearch" oninput="renderCoa()" type="text" placeholder="Cari kod / nama..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            <button onclick="exportTableToCsv('coaTable', 'KOSISWA_COA.csv')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">Eksport CSV</button>
+            <button onclick="loadCoa()" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Muat Semula</button>
+          </div>
+        </div>
+
+        <!-- Add/Edit COA Form (MANAGE only) -->
+        <form id="coaForm" data-perm="akaun_admin" data-min="MANAGE" onsubmit="saveCoa(event)" class="hidden bg-purple-50/60 border border-purple-200 rounded-xl p-4 mb-4 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kod Akaun</label>
+            <input id="coaCode" required placeholder="cth: 5150" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Akaun</label>
+            <input id="coaName" required placeholder="cth: Belanja Pemasaran" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jenis</label>
+            <select id="coaType" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+              <option value="Asset">Asset</option>
+              <option value="Liability">Liability</option>
+              <option value="Equity">Equity</option>
+              <option value="Revenue">Revenue</option>
+              <option value="Expense">Expense</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Baki Normal</label>
+            <select id="coaNormal" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+              <option value="Debit">Debit</option>
+              <option value="Credit">Credit</option>
+            </select>
+          </div>
+          <button type="submit" id="btnSaveCoa" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-2 rounded-lg">Simpan Akaun</button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table id="coaTable" class="w-full text-xs text-left border-collapse">
+            <thead class="bg-purple-900 text-white">
+              <tr>
+                <th class="px-3 py-2 rounded-tl-lg">Kod</th>
+                <th class="px-3 py-2">Nama Akaun</th>
+                <th class="px-3 py-2">Jenis</th>
+                <th class="px-3 py-2">Sub-Jenis</th>
+                <th class="px-3 py-2">Normal</th>
+                <th class="px-3 py-2">Status</th>
+                <th class="px-3 py-2 rounded-tr-lg text-right" data-no-export="true">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="coaBody" class="divide-y divide-slate-200">
+              <tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">Memuatkan COA...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         TAB 2: PERIOD LOCKS
+         =================================================== -->
+    <section id="tab-locks" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-bold text-base text-purple-950">Kunci Tempoh Perakaunan (Period Locks)</h2>
+            <p class="text-xs text-slate-500">Bulan yang dikunci menghalang sebarang catatan jurnal, invois, atau bil baharu.</p>
+          </div>
+          <button onclick="loadLocks()" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Muat Semula</button>
+        </div>
+
+        <form data-perm="akaun_admin" data-min="MANAGE" onsubmit="togglePeriodLock(event)" class="hidden bg-purple-50/60 border border-purple-200 rounded-xl p-4 mb-4 flex flex-wrap gap-3 items-end">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bulan (YYYY-MM)</label>
+            <input id="lockMonth" type="month" required class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tindakan</label>
+            <select id="lockAction" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+              <option value="LOCK">Kunci (LOCK)</option>
+              <option value="UNLOCK">Buka Kunci (UNLOCK)</option>
+            </select>
+          </div>
+          <button type="submit" id="btnSaveLock" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">Kemaskini</button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-purple-900 text-white">
+              <tr>
+                <th class="px-3 py-2 rounded-tl-lg">Bulan</th>
+                <th class="px-3 py-2">Status</th>
+                <th class="px-3 py-2">Dikunci Oleh</th>
+                <th class="px-3 py-2 rounded-tr-lg">Masa</th>
+              </tr>
+            </thead>
+            <tbody id="locksBody" class="divide-y divide-slate-200">
+              <tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">Memuatkan rekod...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         TAB 3: AUDIT LOG
+         =================================================== -->
+    <section id="tab-audit" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-bold text-base text-purple-950">Log Audit Sistem</h2>
+            <p class="text-xs text-slate-500">Jejak penuh setiap log masuk, perubahan akses, dan transaksi.</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="auditSearch" oninput="renderAudit()" type="text" placeholder="Cari pengguna / aksi..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            <button onclick="exportTableToCsv('auditTable', 'KOSISWA_Audit_Log.csv')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">Eksport CSV</button>
+            <button onclick="loadAudit()" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Muat Semula</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table id="auditTable" class="w-full text-xs text-left border-collapse">
+            <thead class="bg-purple-900 text-white">
+              <tr>
+                <th class="px-3 py-2 rounded-tl-lg">Masa</th>
+                <th class="px-3 py-2">Pengguna</th>
+                <th class="px-3 py-2">Cawangan</th>
+                <th class="px-3 py-2">Aksi</th>
+                <th class="px-3 py-2">Entiti</th>
+                <th class="px-3 py-2 rounded-tr-lg">Butiran</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody" class="divide-y divide-slate-200">
+              <tr><td colspan="6" class="px-3 py-6 text-center text-slate-400">Memuatkan log audit...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         TAB 4: USERS & GRANULAR PERMISSIONS (PBAC)
+         =================================================== -->
+    <section id="tab-users" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-bold text-base text-purple-950">Pengurusan Pengguna &amp; Akses Granular</h2>
+            <p class="text-xs text-slate-500">Jawatan hanyalah label. Akses sebenar dikawal mengikut tahap <strong>NONE / VIEW / EDIT / MANAGE</strong> bagi setiap modul.</p>
+          </div>
+          <div class="flex gap-2">
+            <button data-perm="sys_users" data-min="MANAGE" onclick="resetUserForm()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">+ Pengguna Baru</button>
+            <button onclick="loadUsers()" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Muat Semula</button>
+          </div>
+        </div>
+
+        <!-- CREATE / EDIT USER + PERMISSION MATRIX -->
+        <form id="userForm" data-perm="sys_users" data-min="MANAGE" onsubmit="saveUser(event)" class="hidden bg-purple-50/50 border border-purple-200 rounded-xl p-4 mb-5 space-y-4">
+          <h3 id="userFormTitle" class="font-bold text-sm text-purple-900">Tambah / Kemaskini Pengguna</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Login ID</label>
+              <input id="uLoginId" required placeholder="cth: ali" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Penuh</label>
+              <input id="uName" required placeholder="cth: Ali bin Abu" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kata Laluan Sementara <span class="text-slate-400 font-normal">(kosongkan jika tidak tukar)</span></label>
+              <input id="uPassword" type="password" placeholder="Min 4 aksara" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jawatan / Label (Role_Title)</label>
+              <input id="uRoleTitle" placeholder="cth: Kerani Koperasi / Setiausaha" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Skop Cawangan (ALL atau HQ,CAFE)</label>
+              <input id="uBranchScope" required placeholder="ALL atau CAFE,MART" value="HQ" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white uppercase" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status Akaun</label>
+              <select id="uStatus" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+                <option value="LOCKED">LOCKED</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-purple-900">
+            <input id="uIsSuperAdmin" type="checkbox" class="rounded border-slate-300 text-purple-900" />
+            Super Admin (akses penuh ke semua modul &amp; cawangan)
+          </label>
+
+          <!-- PERMISSION MATRIX -->
+          <div class="border border-slate-200 rounded-lg bg-white overflow-hidden">
+            <div class="bg-slate-100 px-3 py-2 text-[11px] font-bold text-slate-700 uppercase tracking-wide">
+              Matriks Kebenaran (User_Permissions)
+            </div>
+            <div id="permMatrixGrid" class="p-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="resetUserForm()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-4 py-2 rounded-lg">Batal</button>
+            <button type="submit" id="btnSaveUser" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">Simpan Pengguna &amp; Akses</button>
+          </div>
+        </form>
+
+        <!-- USERS TABLE -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-purple-900 text-white">
+              <tr>
+                <th class="px-3 py-2 rounded-tl-lg">Login ID</th>
+                <th class="px-3 py-2">Nama</th>
+                <th class="px-3 py-2">Jawatan (Label)</th>
+                <th class="px-3 py-2">Cawangan</th>
+                <th class="px-3 py-2">Super Admin</th>
+                <th class="px-3 py-2">Status</th>
+                <th class="px-3 py-2 rounded-tr-lg text-right">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody" class="divide-y divide-slate-200">
+              <tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">Memuatkan senarai pengguna...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         TAB 5: MY ACCOUNT (SELF-SERVICE ID & PASSWORD)
+         =================================================== -->
+    <section id="tab-account" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 max-w-lg">
+        <h2 class="font-bold text-base text-purple-950 mb-1">Akaun Saya — Tukar ID &amp; Kata Laluan</h2>
+        <p class="text-xs text-slate-500 mb-4">Kemas kini ID log masuk atau kata laluan anda. Semua kebenaran modul akan dipindahkan secara automatik.</p>
+        <form onsubmit="changeMyCredentials(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Login ID Baharu</label>
+            <input id="myNewLoginId" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kata Laluan Baharu</label>
+            <input id="myNewPassword" type="password" required minlength="4" placeholder="Min 4 aksara" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sahkan Kata Laluan Baharu</label>
+            <input id="myNewPassword2" type="password" required minlength="4" placeholder="Ulang kata laluan" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+          </div>
+          <button type="submit" id="btnChangeMyPw" class="bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">Simpan Perubahan</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="kosiswa-core.js"></script>
+  <script>
+    const PERM_CATALOG = [
+      { key: "dash_kehadiran_self", label: "Dashboard: Kehadiran Sendiri" },
+      { key: "dash_kehadiran_team", label: "Dashboard: Kehadiran Pasukan" },
+      { key: "dash_leave", label: "Dashboard: Permohonan Cuti" },
+      { key: "dash_notices", label: "Dashboard: Pengumuman" },
+      { key: "dash_directory", label: "Dashboard: Direktori Cawangan" },
+      { key: "akaun_reports", label: "MyAkaun: Ringkasan & Penyata" },
+      { key: "akaun_journal", label: "MyAkaun: Jurnal & Lejar" },
+      { key: "akaun_arap", label: "MyAkaun: Invois AR & Bil AP" },
+      { key: "akaun_claims", label: "MyAkaun: Tuntutan & Bajet" },
+      { key: "akaun_admin", label: "MyAkaun: COA, Audit & Tetapan" },
+      { key: "sys_users", label: "Sistem: Pengguna & Akses" }
+    ];
+
+    let coaCache = [];
+    let auditCache = [];
+    let usersCache = [];
+
+    function init() {
+      if (!loadSession({ requireAuth: true, requirePerm: "akaun_admin", minLevel: "VIEW" })) return;
+      document.getElementById("myNewLoginId").value = session.user.loginId || "";
+      buildPermMatrix();
+      loadCoa();
+      loadLocks();
+      loadAudit();
+      if (hasPerm("sys_users", "VIEW")) loadUsers();
+      if (session.user.mustChangePw) switchTab("tab-account");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(tabId)?.classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.className = "tab-btn px-3 py-2 rounded-lg text-xs font-semibold bg-purple-900 text-white";
+        } else {
+          b.className = "tab-btn px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100";
+        }
+      });
+    }
+
+    /* ================= COA ================= */
+    async function loadCoa() {
+      try {
+        coaCache = await apiCall("getCoa");
+        renderCoa();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function renderCoa() {
+      const q = (document.getElementById("coaSearch").value || "").toLowerCase();
+      const rows = (coaCache || []).filter(r =>
+        `${r.Account_Code} ${r.Account_Name} ${r.Account_Type}`.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById("coaBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">Tiada akaun dijumpai.</td></tr>`;
+        return;
+      }
+      const canManage = hasPerm("akaun_admin", "MANAGE");
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-mono font-semibold text-purple-900">${esc(r.Account_Code)}</td>
+          <td class="px-3 py-2 font-medium">${esc(r.Account_Name)}</td>
+          <td class="px-3 py-2">${esc(r.Account_Type)}</td>
+          <td class="px-3 py-2 text-slate-500">${esc(r.Sub_Type || "-")}</td>
+          <td class="px-3 py-2">${esc(r.Normal_Balance)}</td>
+          <td class="px-3 py-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.Status === "ACTIVE" ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}">${esc(r.Status)}</span>
+          </td>
+          <td class="px-3 py-2 text-right" data-no-export="true">
+            ${canManage ? `<button onclick='fillCoa(${JSON.stringify(r)})' class="text-purple-800 hover:underline font-semibold">Edit</button>` : "-"}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function fillCoa(r) {
+      document.getElementById("coaCode").value = r.Account_Code || "";
+      document.getElementById("coaName").value = r.Account_Name || "";
+      document.getElementById("coaType").value = r.Account_Type || "Asset";
+      document.getElementById("coaNormal").value = r.Normal_Balance || "Debit";
+    }
+
+    async function saveCoa(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSaveCoa");
+      setBtnLoading(btn, true);
+      try {
+        await apiCall("saveCoa", {
+          accountCode: document.getElementById("coaCode").value.trim(),
+          accountName: document.getElementById("coaName").value.trim(),
+          accountType: document.getElementById("coaType").value,
+          normalBalance: document.getElementById("coaNormal").value
+        });
+        showToast("Carta Akaun berjaya disimpan.");
+        e.target.reset();
+        loadCoa();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    /* ================= PERIOD LOCKS ================= */
+    async function loadLocks() {
+      try {
+        const rows = await apiCall("getPeriodLocks");
+        const tbody = document.getElementById("locksBody");
+        if (!rows || !rows.length) {
+          tbody.innerHTML = `<tr><td colspan="4" class="px-3 py-6 text-center text-slate-400">Belum ada bulan dikunci.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-mono font-semibold">${esc(r.Year_Month)}</td>
+            <td class="px-3 py-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.Is_Locked ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">
+                ${r.Is_Locked ? "LOCKED" : "OPEN"}
+              </span>
+            </td>
+            <td class="px-3 py-2">${esc(r.Locked_By || "-")}</td>
+            <td class="px-3 py-2 text-slate-500">${esc(r.Locked_At || "-")}</td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function togglePeriodLock(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSaveLock");
+      setBtnLoading(btn, true);
+      try {
+        const ym = document.getElementById("lockMonth").value;
+        const isLock = document.getElementById("lockAction").value === "LOCK";
+        await apiCall("setPeriodLock", { yearMonth: ym, isLocked: isLock });
+        showToast(`Tempoh ${ym} berjaya ${isLock ? "dikunci" : "dibuka"}.`);
+        loadLocks();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    /* ================= AUDIT LOG ================= */
+    async function loadAudit() {
+      try {
+        auditCache = await apiCall("getAuditLog");
+        renderAudit();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function renderAudit() {
+      const q = (document.getElementById("auditSearch").value || "").toLowerCase();
+      const rows = (auditCache || []).filter(r =>
+        `${r.Login_ID} ${r.Branch_ID} ${r.Action} ${r.Entity_Type} ${r.Details}`.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById("auditBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-3 py-6 text-center text-slate-400">Tiada rekod audit.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.slice(0, 200).map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 text-slate-500 whitespace-nowrap">${esc(r.Timestamp)}</td>
+          <td class="px-3 py-2 font-semibold">${esc(r.Login_ID)}</td>
+          <td class="px-3 py-2">${esc(r.Branch_ID)}</td>
+          <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-semibold">${esc(r.Action)}</span></td>
+          <td class="px-3 py-2">${esc(r.Entity_Type)} #${esc(r.Entity_ID)}</td>
+          <td class="px-3 py-2 text-slate-600">${esc(r.Details)}</td>
+        </tr>
+      `).join("");
+    }
+
+    /* ================= USERS & PERMISSIONS ================= */
+    function buildPermMatrix() {
+      const grid = document.getElementById("permMatrixGrid");
+      grid.innerHTML = PERM_CATALOG.map(p => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+          <span class="font-medium text-slate-700 leading-tight">${esc(p.label)}</span>
+          <select data-perm-key="${esc(p.key)}" class="border border-slate-300 rounded px-1.5 py-1 text-[11px] font-semibold bg-white">
+            <option value="NONE">NONE</option>
+            <option value="VIEW">VIEW</option>
+            <option value="EDIT">EDIT</option>
+            <option value="MANAGE">MANAGE</option>
+          </select>
+        </div>
+      `).join("");
+    }
+
+    async function loadUsers() {
+      try {
+        usersCache = await apiCall("listUsersWithPermissions");
+        const tbody = document.getElementById("usersBody");
+        if (!usersCache || !usersCache.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">Tiada pengguna dijumpai.</td></tr>`;
+          return;
+        }
+        const canManage = hasPerm("sys_users", "MANAGE");
+        tbody.innerHTML = usersCache.map(u => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-mono font-semibold text-purple-900">${esc(u.loginId)}</td>
+            <td class="px-3 py-2 font-medium">${esc(u.name)}</td>
+            <td class="px-3 py-2 text-slate-600">${esc(u.roleTitle || "-")}</td>
+            <td class="px-3 py-2">${esc(u.branchScope || "-")}</td>
+            <td class="px-3 py-2">${u.isSuperAdmin ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">YA</span>' : "-"}</td>
+            <td class="px-3 py-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status === "ACTIVE" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">${esc(u.status)}</span>
+            </td>
+            <td class="px-3 py-2 text-right">
+              ${canManage ? `<button onclick='editUser(${JSON.stringify(u)})' class="text-purple-800 hover:underline font-semibold">Edit Akses</button>` : "-"}
+            </td>
+          </tr>
+        `).join("");
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function resetUserForm() {
+      document.getElementById("userForm")?.reset();
+      document.getElementById("userFormTitle").textContent = "Tambah Pengguna Baru";
+      document.getElementById("uLoginId").readOnly = false;
+      document.querySelectorAll("[data-perm-key]").forEach(sel => (sel.value = "NONE"));
+    }
+
+    function editUser(u) {
+      document.getElementById("userFormTitle").textContent = `Edit Akses: ${u.name} (${u.loginId})`;
+      document.getElementById("uLoginId").value = u.loginId;
+      document.getElementById("uLoginId").readOnly = true;
+      document.getElementById("uName").value = u.name || "";
+      document.getElementById("uPassword").value = "";
+      document.getElementById("uRoleTitle").value = u.roleTitle || "";
+      document.getElementById("uBranchScope").value = u.branchScope || "HQ";
+      document.getElementById("uStatus").value = u.status || "ACTIVE";
+      document.getElementById("uIsSuperAdmin").checked = Boolean(u.isSuperAdmin);
+      document.querySelectorAll("[data-perm-key]").forEach(sel => {
+        const k = sel.getAttribute("data-perm-key");
+        sel.value = (u.permissions && u.permissions[k]) ? u.permissions[k] : "NONE";
+      });
+      document.getElementById("userForm").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function saveUser(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btnSaveUser");
+      setBtnLoading(btn, true);
+      const permissions = {};
+      document.querySelectorAll("[data-perm-key]").forEach(sel => {
+        permissions[sel.getAttribute("data-perm-key")] = sel.value;
+      });
+      try {
+        await apiCall("saveUserWithPermissions", {
+          loginId: document.getElementById("uLoginId").value.trim(),
+          name: document.getElementById("uName").value.trim(),
+          password: document.getElementById("uPassword").value,
+          roleTitle: document.getElementById("uRoleTitle").value.trim(),
+          branchScope: document.getElementById("uBranchScope").value.trim().toUpperCase(),
+          status: document.getElementById("uStatus").value,
+          isSuperAdmin: document.getElementById("uIsSuperAdmin").checked,
+          permissions
+        });
+        showToast("Pengguna & matriks akses berjaya disimpan.");
+        resetUserForm();
+        loadUsers();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    /* ================= MY ACCOUNT ================= */
+    async function changeMyCredentials(e) {
+      e.preventDefault();
+      const p1 = document.getElementById("myNewPassword").value;
+      const p2 = document.getElementById("myNewPassword2").value;
+      if (p1 !== p2) return showToast("Kata laluan tidak sepadan.", true);
+
+      const btn = document.getElementById("btnChangeMyPw");
+      setBtnLoading(btn, true);
+      try {
+        const res = await apiCall("changeMyCredentials", {
+          newLoginId: document.getElementById("myNewLoginId").value.trim(),
+          newPassword: p1
+        });
+        session.user.loginId = res.loginId;
+        session.user.mustChangePw = false;
+        saveSession(session);
+        document.getElementById("mustChangePwBanner").classList.add("hidden");
+        showToast("ID & kata laluan berjaya dikemas kini.");
+        document.getElementById("myNewPassword").value = "";
+        document.getElementById("myNewPassword2").value = "";
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        setBtnLoading(btn, false);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
